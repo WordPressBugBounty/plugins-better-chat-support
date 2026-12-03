@@ -6,7 +6,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-07 10:34+0000\n"
+"POT-Creation-Date: 2026-12-02 13:18+0000\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-KeywordsList: __;_e;_ex:1,2c;_n:1,2;_n_noop:1,2;_nx:1,2,4c;_nx_noop:1,2,3c;_x:1,2c;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c\n"
 "X-Poedit-SearchPath-0: .\n"
@@ -18,52 +18,52 @@ msgstr ""
 msgid "Better Chat Support block"
 msgstr ""
 
-#: src/Admin/Admin.php:97, src/Admin/Admin.php:98, src/Admin/Dashboard.php:339
+#: src/Admin/Admin.php:99, src/Admin/Admin.php:100, src/Admin/Dashboard.php:339
 msgid "Messenger"
 msgstr ""
 
-#: src/Admin/Admin.php:107, src/Admin/Admin.php:108, src/Admin/Dashboard.php:272
+#: src/Admin/Admin.php:109, src/Admin/Admin.php:110, src/Admin/Dashboard.php:272
 msgid "Dashboard"
 msgstr ""
 
-#: src/Admin/Admin.php:115, src/Admin/Admin.php:116, src/Admin/Dashboard.php:273
+#: src/Admin/Admin.php:117, src/Admin/Admin.php:118, src/Admin/Dashboard.php:273
 msgid "Floating Chat"
 msgstr ""
 
-#: src/Admin/Admin.php:125, src/Admin/Admin.php:126, src/Admin/Dashboard.php:274
+#: src/Admin/Admin.php:127, src/Admin/Admin.php:128, src/Admin/Dashboard.php:274
 msgid "Shortcodes"
 msgstr ""
 
-#: src/Admin/Admin.php:133, src/Admin/Admin.php:134, src/Admin/Admin.php:169, src/Admin/Dashboard.php:275
+#: src/Admin/Admin.php:135, src/Admin/Admin.php:136, src/Admin/Admin.php:171, src/Admin/Dashboard.php:275
 msgid "Settings"
 msgstr ""
 
-#: src/Admin/Admin.php:141, src/Admin/Admin.php:142, src/Admin/Dashboard.php:276
+#: src/Admin/Admin.php:143, src/Admin/Admin.php:144, src/Admin/Dashboard.php:276
 msgid "Help"
 msgstr ""
 
-#: src/Admin/Admin.php:150
+#: src/Admin/Admin.php:152
 msgid "Upgrade To Premium"
 msgstr ""
 
-#: src/Admin/Admin.php:153
+#: src/Admin/Admin.php:155
 msgid "Upgrade To Pro! 👑"
 msgstr ""
 
-#: src/Admin/Admin.php:170, src/Admin/Dashboard.php:286
+#: src/Admin/Admin.php:172, src/Admin/Dashboard.php:286
 msgid "Support"
 msgstr ""
 
-#: src/Admin/Admin.php:174
+#: src/Admin/Admin.php:176
 msgid "Go Pro"
 msgstr ""
 
-#: src/Admin/Admin.php:193, src/Admin/Dashboard.php:191
+#: src/Admin/Admin.php:195, src/Admin/Dashboard.php:191
 msgid "Live Demo"
 msgstr ""
 
 #. translators: 1: start strong tag, 2: close strong tag. 3: start link 4: close link
-#: src/Admin/Admin.php:218
+#: src/Admin/Admin.php:220
 msgid "Enjoying %1$sBetter Chat Support for Messenger?%2$s Please rate us %3$sWordPress.org%4$s. Your positive feedback will help us grow more. Thank you! 😊"
 msgstr ""
 
@@ -2027,6 +2027,30 @@ msgstr ""
 
 #: src/Admin/Helpers/ReviewNotice.php:74
 msgid "Never show again"
+msgstr ""
+
+#: src/Admin/Helpers/SurveyNotice.php:64
+msgid "Yes, I would use it"
+msgstr ""
+
+#: src/Admin/Helpers/SurveyNotice.php:65
+msgid "Maybe, tell me more"
+msgstr ""
+
+#: src/Admin/Helpers/SurveyNotice.php:66
+msgid "No, the Messenger button is enough"
+msgstr ""
+
+#: src/Admin/Helpers/SurveyNotice.php:71
+msgid "Better Chat Support: quick question"
+msgstr ""
+
+#: src/Admin/Helpers/SurveyNotice.php:72
+msgid "We are building free live chat for WordPress. Visitors chat on your site, an AI assistant answers from your own content, and you reply from a WordPress inbox. There are no monthly fees, and conversations stay in your database. Would you use it?"
+msgstr ""
+
+#: src/Admin/Helpers/SurveyNotice.php:81
+msgid "Each answer opens a page on themeatelier.net in a new tab. Nothing is sent from this site."
 msgstr ""
 
 #: src/Frontend/elementor-widgets/elementor-widget.php:42

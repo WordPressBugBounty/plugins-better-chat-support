@@ -3,9 +3,9 @@ Contributors: themeatelier, faysal61, shshakib2001, tamimaziz
 Tags: facebook messenger, messenger chat, chat button, live chat, customer care
 Donate Link: https://themeatelier.net/downloads/better-chat-support-for-messenger/
 Requires at least: 5.7
-Tested up to: 7.1.4
-Requires PHP: 7.0
-Stable tag: 2.6.3
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 2.6.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,13 +101,12 @@ Facebook Messenger is one of the world's most-used messaging platforms, which ma
 
 
 ## External services
-Better Chat Support For Messenger uses [Appsero](https://appsero.com) SDK to collect some telemetry data upon user's confirmation. This helps us to troubleshoot problems faster & make product improvements.
+The plugin works without any outside account or service. It connects to the services below only in the cases described.
 
-Appsero SDK **does not gather any data by default.** The SDK only starts gathering basic telemetry data **when a user allows it via the admin notice**. We collect the data to ensure a great user experience for all our users.
-
-Integrating Appsero SDK **DOES NOT IMMEDIATELY** start gathering data, **without confirmation from users in any case.**
-
-Learn more about how [Appsero collects and uses this data](https://appsero.com/privacy-policy/).
+* **Google Fonts** (fonts.googleapis.com): if you choose a Google font for the chat bubble, visitors' browsers load that font from Google. No font is loaded if you keep the default. [Google privacy policy](https://policies.google.com/privacy)
+* **WordPress.org Plugin API** (api.wordpress.org): the Help page loads the list of recommended ThemeAtelier plugins. Only the request for the list is sent. [WordPress.org privacy policy](https://wordpress.org/about/privacy/)
+* **ThemeAtelier newsletter** (themeatelier.net): only if you enter your email in the setup wizard and click subscribe. It sends your email, name, site URL, time zone, language, theme name, and PHP and WordPress versions. [ThemeAtelier privacy policy](https://themeatelier.net/privacy-policy/)
+* **ThemeAtelier survey page** (themeatelier.net): the one-question survey notice has answer buttons that open a page on themeatelier.net in a new tab, with your answer in the link. Nothing is sent unless you click. [ThemeAtelier privacy policy](https://themeatelier.net/privacy-policy/)
 
 
 == OTHER AMAZING PRODUCTS FROM ThemeAtelier ==
@@ -231,6 +230,10 @@ That depends on your settings. The plugin has a "Clean up data on deletion" opti
 13. The whole admin panel in dark mode — switch between Light, Dark, or System theme from the header.
 
 == Changelog ==
+= 2.6.4 – 2 December, 2026 =
+* Removed: The leftover Appsero telemetry code. The plugin no longer includes it, and the readme now lists the outside services the plugin can contact.
+* New: A one-question survey notice about free live chat with AI answers inside WordPress. Each answer opens a page on themeatelier.net; nothing is sent unless you click.
+
 = 2.6.3 – 7 November, 2026 =
 * Fixed: The current time in the chat box now always shows two digits for minutes and seconds (16:02:05 instead of 16:2:5).
 * Fixed: The "Agent Photo Type" help text now says that Default shows initials from the agent name, not a built-in photo.

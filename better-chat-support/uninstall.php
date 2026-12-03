@@ -33,6 +33,8 @@ function better_chat_support_delete_plugin_data()
 		'better_chat_support_first_version',
 		'better_chat_support_activation_date',
 		'themeatelier_offer_banner_dismissed_new_year_2026',
+		'better_chat_support_survey_notice',
+		'better_chat_support_review_notice_dismiss',
 	];
 
 	foreach ($options as $option_name) {

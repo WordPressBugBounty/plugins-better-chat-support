@@ -19,6 +19,7 @@ use ThemeAtelier\BetterChatSupport\Admin\SettingsController;
 use ThemeAtelier\BetterChatSupport\Admin\Rest\PreviewRest;
 use ThemeAtelier\BetterChatSupport\Admin\DBUpdates;
 use ThemeAtelier\BetterChatSupport\Admin\Helpers\ReviewNotice;
+use ThemeAtelier\BetterChatSupport\Admin\Helpers\SurveyNotice;
 use ThemeAtelier\BetterChatSupport\Admin\Helpers\ThemeAtelier_Offer_Banner;
 
 /**
@@ -67,6 +68,7 @@ class Admin
         // Database Updater.
         new DBUpdates();
         new ReviewNotice();
+        new SurveyNotice();
         new Analytics();
         new Dashboard();
         new SettingsController();

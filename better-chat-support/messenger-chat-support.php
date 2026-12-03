@@ -9,7 +9,7 @@
  *  Requires PHP:   7.0
  *  License:        GPLv2 or later
  *  License URI:    https://www.gnu.org/licenses/gpl-2.0.html
- *  Version:        2.6.3
+ *  Version:        2.6.4
  * Text Domain:     better-chat-support
  * Domain Path:     /languages
  */
@@ -24,7 +24,7 @@ if (!defined('ABSPATH')) {
 require_once __DIR__ . '/vendor/autoload.php';
 
 if (!defined('BETTER_CHAT_SUPPORT_VERSION')) {
-    define('BETTER_CHAT_SUPPORT_VERSION', '2.6.3');
+    define('BETTER_CHAT_SUPPORT_VERSION', '2.6.4');
 }
 if (!defined('BETTER_CHAT_SUPPORT_DIRNAME')) {
     define('BETTER_CHAT_SUPPORT_DIRNAME', dirname(__FILE__));
@@ -89,20 +89,3 @@ if (! (is_plugin_active('better-chat-support-pro/better-chat-support-pro.php') |
 }
 
 
-/**
- * Initialize the plugin tracker
- *
- * @return void
- */
-function better_chat_support_appsero_init()
-{
-
-    if (!class_exists('MessengerChatSupportAppSero\Insights')) {
-        require_once BETTER_CHAT_SUPPORT_DIR_PATH . 'src/Admin/appsero/Client.php';
-    }
-    $client = new MessengerChatSupportAppSero\Client('1becaa75-d9c0-4be4-bdba-311b0a0c5550', 'Messenger chat support', __FILE__);
-    // Active insights
-    $client->insights()->init();
-}
-
-better_chat_support_appsero_init();
