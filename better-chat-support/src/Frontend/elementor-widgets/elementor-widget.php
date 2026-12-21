@@ -1520,6 +1520,7 @@ class Elementor_MCS_Buttons extends \Elementor\Widget_Base // phpcs:ignore WordP
 
     protected function render()
     {
+        \ThemeAtelier\BetterChatSupport\Frontend\Frontend::enqueue_legacy_assets();
         $settings = $this->get_settings_for_display();
         // button settings
         $style      = $settings['style'];

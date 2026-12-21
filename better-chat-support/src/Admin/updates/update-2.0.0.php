@@ -31,7 +31,14 @@ function better_chat_support_convert_old_to_new_data_2_0_0($options)
     }
 
     $opt_chat_type = isset($options['opt-chat-type']) ? $options['opt-chat-type'] : 'single';
-    $enable_floating_chat = isset($options['enable_floating_chat']) ? $options['enable_floating_chat'] : '';
+    // 1.2.x stores an on/off switch in enable_floating_chat. 1.3.x has no such
+    // key and turns the bubble off with opt-chat-type = 'off' instead, so a
+    // missing key must not be read as "off".
+    if (isset($options['enable_floating_chat'])) {
+        $enable_floating_chat = $options['enable_floating_chat'];
+    } else {
+        $enable_floating_chat = 'off' !== $opt_chat_type;
+    }
     $agent_istGrid = isset($options['agent-listGrid']) ? $options['agent-listGrid'] : '';
 
     if ($opt_chat_type == 'single') {

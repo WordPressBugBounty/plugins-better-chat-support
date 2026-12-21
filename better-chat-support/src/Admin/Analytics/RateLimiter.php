@@ -44,6 +44,37 @@ class RateLimiter
      * site behind Cloudflare or a load balancer into one bucket, so the
      * forwarded client IP is added. Hashed: no IP is stored anywhere.
      */
+    /**
+     * Per-client limit for one kind of request, with its own window.
+     * Used by live chat (new conversations, messages). Fails open like allow().
+     *
+     * @since 3.0.0
+     */
+    public static function allow_scoped(string $scope, int $limit, int $window = self::WINDOW): bool
+    {
+        if ($limit <= 0) {
+            return true;
+        }
+        $window = max(1, $window);
+        $bucket = (int) floor(time() / $window);
+        return self::hit($scope . ':c' . self::client_key(), $bucket, $limit, $window * 2);
+    }
+
+    /**
+     * Site-wide limit for one kind of request (all clients together). A
+     * ceiling for when per-client keys are evaded with many IP addresses.
+     *
+     * @since 3.0.0
+     */
+    public static function allow_global(string $scope, int $limit, int $window = self::WINDOW): bool
+    {
+        if ($limit <= 0) {
+            return true;
+        }
+        $window = max(1, $window);
+        return self::hit($scope . ':global', (int) floor(time() / $window), $limit, $window * 2);
+    }
+
     private static function client_key(): string
     {
         // Every proxy header is part of the key: whichever one the site's
@@ -56,19 +87,19 @@ class RateLimiter
         return substr(md5($key . wp_salt('nonce')), 0, 20);
     }
 
-    private static function hit(string $key, int $bucket, int $limit): bool
+    private static function hit(string $key, int $bucket, int $limit, int $ttl = self::WINDOW * 2): bool
     {
         $name = $key . ':' . $bucket;
 
         if (wp_using_ext_object_cache()) {
-            wp_cache_add($name, 0, self::GROUP, self::WINDOW * 2);
+            wp_cache_add($name, 0, self::GROUP, $ttl);
             $n = wp_cache_incr($name, 1, self::GROUP);
             return $n === false || $n <= $limit;
         }
 
         if (function_exists('apcu_enabled') && apcu_enabled()) {
             $success = false;
-            $n       = apcu_inc(self::GROUP . ':' . md5(home_url()) . ':' . $name, 1, $success, self::WINDOW * 2);
+            $n       = apcu_inc(self::GROUP . ':' . md5(home_url()) . ':' . $name, 1, $success, $ttl);
             return $n === false || $n <= $limit;
         }
 

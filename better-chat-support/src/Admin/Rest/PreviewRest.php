@@ -116,8 +116,6 @@ class PreviewRest
     {
         wp_enqueue_style('icofont');
         wp_enqueue_style('mcs-main');
-        wp_enqueue_script('moment');
-        wp_enqueue_script('moment-timezone');
         wp_enqueue_script('mcs-main');
 
         // Mirrors Frontend::better_chat_support_header_script(), normally
@@ -152,7 +150,7 @@ class PreviewRest
 
         ob_start();
         echo $inline_vars; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A script tag holding one wp_json_encode() value.
-        wp_scripts()->do_items(['jquery', 'moment', 'moment-timezone', 'mcs-main']);
+        wp_scripts()->do_items(['mcs-main']);
         $foot = ob_get_clean();
 
         return [$head, $foot];

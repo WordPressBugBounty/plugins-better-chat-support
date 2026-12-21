@@ -34,6 +34,7 @@ function better_chat_support_delete_plugin_data()
 		'better_chat_support_activation_date',
 		'themeatelier_offer_banner_dismissed_new_year_2026',
 		'better_chat_support_survey_notice',
+		'better_chat_support_live_chat_notice',
 		'better_chat_support_review_notice_dismiss',
 	];
 
@@ -65,6 +66,19 @@ function better_chat_support_delete_plugin_data()
 	$wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE 'mcs\\_analytics\\_lock\\_%' OR option_name LIKE '\\_transient\\_mcs\\_an\\_%' OR option_name LIKE '\\_transient\\_timeout\\_mcs\\_an\\_%'"); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-off cleanup of the plugin's own options on uninstall.
 	foreach (['mcs_analytics_aggregate', 'mcs_analytics_cleanup', 'mcs_analytics_migrate'] as $better_chat_support_hook) {
 		wp_unschedule_hook($better_chat_support_hook);
+	}
+
+	// Live chat: tables, version options and the agent capability.
+	foreach (['bcs_contacts', 'bcs_conversations', 'bcs_messages'] as $better_chat_support_table) {
+		$table_name = $wpdb->prefix . $better_chat_support_table;
+		$wpdb->query("DROP TABLE IF EXISTS `$table_name`"); // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Drops the plugin's own chat tables on uninstall; names are $wpdb->prefix plus a constant.
+	}
+	delete_option('bcs_chat_db_version');
+	delete_option('bcs_chat_settings');
+	wp_unschedule_hook('better_chat_support_notify');
+	delete_option('bcs_caps_version');
+	foreach (wp_roles()->role_objects as $better_chat_support_role) {
+		$better_chat_support_role->remove_cap('manage_bcs_chats');
 	}
 }
 

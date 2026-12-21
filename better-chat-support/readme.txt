@@ -1,113 +1,89 @@
-=== Better Chat Support for Messenger ===
+=== Better Chat Support – Live Chat, Inbox & Messenger ===
 Contributors: themeatelier, faysal61, shshakib2001, tamimaziz
-Tags: facebook messenger, messenger chat, chat button, live chat, customer care
-Donate Link: https://themeatelier.net/downloads/better-chat-support-for-messenger/
-Requires at least: 5.7
-Tested up to: 7.1
+Tags: live chat, chat, customer support, messenger, whatsapp
+Donate Link: https://betterchatsupport.com/
+Requires at least: 6.2
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.6.4
+Stable tag: 3.0.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Add a Facebook Messenger chat button to WordPress — floating chat bubble, pre-filled messages, availability hours, and built-in analytics.
+Free live chat for WordPress. Visitors chat on your site, you reply from an inbox in wp-admin. No monthly fees, no outside service.
 
 == Description ==
 
-Better Chat Support for Messenger is a free WordPress plugin that adds a Facebook Messenger chat button to your website. Visitors click the floating chat bubble and start a conversation with you on Messenger in just a few clicks — no coding required.
+Better Chat Support adds **live chat to your WordPress site** without a SaaS account. Visitors type a question in a small chat window; you answer from an inbox inside wp-admin. When you're busy or offline, the message reaches you by email, and your reply reaches the visitor by email with a link back to the conversation.
 
-Turn website visitors into conversations: when someone is browsing your products or services and has a question, they can message you instantly through the floating bubble or any of the call-to-action buttons included in the plugin. You get pre-filled messages with dynamic variables, a name-and-message lead form, a guided setup wizard, a live admin preview, customizable buttons, availability control based on your timezone, offline messaging, and a built-in analytics dashboard — all in the free version.
+Everything runs on your own site. Conversations are stored in your WordPress database, not on someone else's servers, and there are no per-seat or monthly fees.
 
-**👁️[Plugin Demo](https://themeatelier.net/downloads/better-chat-support-for-messenger/#shortcode) | 🚀[Pro Version](https://themeatelier.net/downloads/better-chat-support-for-messenger/) | 👩🏼‍💻[Support](https://wordpress.org/support/plugin/better-chat-support/) | 🌟[Rate this plugin](https://wordpress.org/plugins/better-chat-support/reviews/#new-post)**
+**👁️[Demo](https://betterchatsupport.com/) | 🚀[Pro](https://betterchatsupport.com/pricing/) | 👩🏼‍💻[Support](https://wordpress.org/support/plugin/better-chat-support/) | 🌟[Rate this plugin](https://wordpress.org/plugins/better-chat-support/reviews/#new-post)**
 
-== Video demo ==
-[youtube https://youtu.be/uskCC8jo4mo]
+### Why Better Chat Support
 
-### WHY BETTER CHAT SUPPORT FOR MESSENGER
+- **Your data stays yours.** Chats live in your database. No third-party chat service, no tracking cookies.
+- **No monthly fees.** Unlimited conversations in the free version.
+- **Fast.** The chat button adds about 3 KB to your pages. The chat window loads only when a visitor opens it.
+- **Works with page caching.** No nonces in the page, so cached pages keep working. Tested with LiteSpeed Cache, Autoptimize, Breeze and Cloudflare.
+- **Messenger, WhatsApp and Telegram too.** Visitors who prefer those apps get one-tap buttons in the chat window.
 
-Facebook Messenger is one of the world's most-used messaging platforms, which makes it a natural customer support channel. This plugin lets you tap into it without any technical setup.
+== Features ==
 
-- **Lightweight and fast** — Installs in a few clicks and won't slow down your site.
-- **Fully customizable** — Choose button styles, sizes, positions, colors, and animations to match your design.
-- **Instant replies** — Respond to customers in real time instead of waiting on email or phone.
-- **Save time and money** — Reduce repetitive calls and emails by routing inquiries to one place.
-- **Build relationships** — Faster, friendlier support leads to higher satisfaction and repeat customers.
-- **Quick setup** — A guided setup wizard and live preview get your chat live in under a minute.
-- **Privacy-friendly analytics** — Track visitors, views, and conversions from your own WordPress dashboard, with no third-party service required.
+**Live chat**
 
-== CORE FEATURES ==
+* **Chat window** – A clean, mobile-friendly chat that opens from a floating button, with a greeting and your team name and photo.
+* **Before the chat starts** – Ask for name and email as optional or required, and add a consent checkbox with your own text.
+* **Business hours** – Outside your hours the chat says you're away and asks for an email so you can reply later.
+* **Unread badge** – Visitors see when you've replied, even after they close the window or reload the page.
+* **Accessible** – Keyboard friendly, screen-reader announcements for new messages, reduced-motion support, right-to-left languages.
 
-* **Single agent support** – Add a floating chat bubble tied to a single Facebook Messenger account so visitors can reach you instantly.
+**Inbox in wp-admin**
 
-* **Setup wizard** – A chat-style onboarding wizard collects your Facebook ID, agent name, and greeting message to get Messenger chat live in under a minute.
+* **All conversations in one place** – Filter by Open, Mine, Unassigned, Resolved and Spam, and search by name, email or message.
+* **Reply and add internal notes** – Notes are only visible to your team.
+* **Assign, resolve and mark as spam** – A visitor writing again reopens a resolved chat.
+* **Contact details** – Email, first and last visit, the page the chat started on, and earlier conversations.
+* **Stay notified** – Unread count in the menu, admin bar and browser tab, a sound, and optional desktop notifications.
+* **Team access** – Administrators answer chats by default; give other roles access with a filter.
 
-* **Live preview** – See unsaved settings rendered exactly as visitors will see them, with Desktop and Mobile viewports and a full-screen view.
+**Email notifications**
 
-* **Message variables** – Personalize the agent's greeting with dynamic values such as your site name, the current page title, and the current date and time, inserted from a searchable picker.
+* **For your team** – When a visitor message is still unread after a few minutes, the assigned agent (or everyone) gets an email. Messages are batched, never duplicated.
+* **For visitors** – Replies the visitor hasn't seen are emailed to them with a "Continue the chat" link that reopens the conversation on any device.
+* **Works with your mail setup** – Sent through WordPress, so FluentSMTP, WP Mail SMTP and other SMTP plugins are used automatically.
 
-* **Lead capture** – Visitors' name-and-message form submissions are saved as leads you can view, filter, and delete from the dashboard.
+**Messenger and other channels**
 
-* **Call-to-action buttons** – Place Messenger buttons anywhere on your site — pages, posts, or sidebars — each with its own independent settings.
+* **Messenger, WhatsApp and Telegram buttons** in the chat window.
+* **Classic Messenger bubble** – Prefer the original link-to-Messenger bubble? Keep live chat off and everything works as before.
+* **Buttons anywhere** – Shortcode `[better_chat_support]`, a Gutenberg block and an Elementor widget for Messenger buttons in posts and pages.
+* **Built-in analytics** – Visitors, views and clicks by device, country and browser, without a third-party service.
 
-* **Availability hours** – Set active hours per day of the week for the floating bubble and individual buttons.
+== Pro ==
 
-* **Timezone control** – Set your timezone so availability hours reflect your local time, not the visitor’s device clock.
+Pro adds an AI assistant that answers from your own pages, posts, products and FAQs (using your own OpenAI, Anthropic or Gemini key), WooCommerce order lookup in the chat, saved replies, routing and departments, and multi-agent layouts for the classic bubble. [Learn more](https://betterchatsupport.com/pricing/).
 
-* **Offline messaging** – Automatically show an offline status message to visitors outside your available hours.
+== Privacy ==
 
-* **GDPR compliance** – Enable a GDPR consent checkbox with your own custom notice before visitors start chatting.
+When live chat is on, the plugin stores in your WordPress database:
 
-* **Floating bubble animations** – Choose from multiple entrance and idle animations to make your chat widget stand out without custom CSS.
+* the visitor's name and email, if they enter them;
+* their messages and your replies;
+* the page the chat started on, and the browser's user-agent string;
+* when they were first and last seen.
 
-* **Elementor widget** – Drag-and-drop Elementor widget with full design control: colors, sizing, icons, and CTA text — no code required.
+IP addresses are not stored. The visitor's browser keeps a random key in local storage so they can come back to the same conversation; it is not a tracking cookie.
 
-* **Gutenberg block** – Native block editor support with the same full design options as the Elementor widget.
+Visitor data can be exported and erased with WordPress's own tools (**Tools → Export Personal Data** and **Erase Personal Data**), and the plugin adds suggested text to your privacy policy page guide.
 
-* **Built-in Analytics Dashboard** – Track visitors, widget views, and conversions directly from your WordPress admin — no third-party service required. The React-powered dashboard displays a performance trendline chart, device breakdown (desktop, mobile, other), and country and browser statistics with date range filtering.
+== External services ==
 
-* **Shortcode support** – Use `[mcs_messenger]` to place a Messenger button anywhere on your site with 20+ attributes for full control over style, availability, colors, and CTA text.
+Live chat and email notifications use only your own site. The plugin connects to outside services only in these cases:
 
-* **Auto-open popup** – Configure the chat bubble to open automatically on page load, with an optional delay timer to trigger it after a set number of seconds.
-
-* **Chat layout options** – Choose between an agent card layout (photo, name, greeting) and a simple button layout depending on your design preference.
-
-* **Device visibility & positioning** – Show or hide the bubble per device (desktop, tablet, mobile) and set independent screen position with pixel-level offset for each.
-
-* **Agent avatar & close button** – Show a custom agent photo or auto-generated initials, and add an × close button to the chat header.
-
-* **Notification badge** – Show or hide a notification badge on the floating button to draw visitors' attention.
-
-* **Works alongside Better WhatsApp Chat Support** – When both plugins are active on the same side, the bubbles stack automatically and only one chat box opens at a time.
-
-* **Theme styles** – Switch between Flat and Custom theme styles, toggle light/dark mode, and upload a custom background image for the chat popup.
-
-* **Custom colors** – Set primary and secondary colors to match your brand without touching any CSS.
-
-* **Google Fonts** – Pick any Google Font for the chat widget typography directly from the settings panel.
-
-* **Custom CSS & JavaScript** – Add your own CSS and JS from the Advanced settings tab — only loaded when the chat widget is active.
-
-* **Translation ready** – Fully compatible with `.po`/`.mo` translation workflows and any WordPress translation plugin.
-
-
-== PREMIUM FEATURES ==
-
-👉 **Everything in Free:** You will get all the free features in premium version.
-
-👉 **Unlimited Chat agents** You will able to add unlimited agents for chat in different way. There has several options to preset them like grid, list, search feature and many more.
-
-👉 **Premium Support** If you face any issue and create a support ticket regarding that we will back to you within 6 hours with solution.
-
-👉 **Lifetime update** The premium plugin is totally lifetime deal with lifetime new update. There is no need for yearly renewals.
-
-
-## External services
-The plugin works without any outside account or service. It connects to the services below only in the cases described.
-
-* **Google Fonts** (fonts.googleapis.com): if you choose a Google font for the chat bubble, visitors' browsers load that font from Google. No font is loaded if you keep the default. [Google privacy policy](https://policies.google.com/privacy)
-* **WordPress.org Plugin API** (api.wordpress.org): the Help page loads the list of recommended ThemeAtelier plugins. Only the request for the list is sent. [WordPress.org privacy policy](https://wordpress.org/about/privacy/)
+* **Google Fonts** (fonts.googleapis.com): if you choose a Google font for the classic Messenger bubble, visitors' browsers load that font from Google. [Google privacy policy](https://policies.google.com/privacy)
+* **WordPress.org Plugin API** (api.wordpress.org): the Help page loads the list of recommended ThemeAtelier plugins. [WordPress.org privacy policy](https://wordpress.org/about/privacy/)
 * **ThemeAtelier newsletter** (themeatelier.net): only if you enter your email in the setup wizard and click subscribe. It sends your email, name, site URL, time zone, language, theme name, and PHP and WordPress versions. [ThemeAtelier privacy policy](https://themeatelier.net/privacy-policy/)
-* **ThemeAtelier survey page** (themeatelier.net): the one-question survey notice has answer buttons that open a page on themeatelier.net in a new tab, with your answer in the link. Nothing is sent unless you click. [ThemeAtelier privacy policy](https://themeatelier.net/privacy-policy/)
-
+* **Messenger, WhatsApp and Telegram**: only when a visitor clicks one of those buttons, which opens that app's website (m.me, wa.me, t.me).
 
 == OTHER AMAZING PRODUCTS FROM ThemeAtelier ==
 ➡️ **[Better WhatsApp Chat Support](https://wordpress.org/plugins/chat-help/)** -  A WordPress plugin that allows website owners to easily add a WhatsApp chat bubble to their website and comes with Gutenberg, Elementor and Shortcode options.
@@ -122,114 +98,88 @@ The plugin works without any outside account or service. It connects to the serv
 	
 ➡️ **[Domain For Sale](https://wordpress.org/plugins/domain-for-sale/)** - Transform your unused domain names into cash with this easy-to-use plugin that provides a professional template, customizable options, and a contact form for effortless selling.
 
-== FREQUENTLY ASKED QUESTIONS ==
+== Frequently Asked Questions ==
 
-= Where do I get support? =
+= Do I need an account with another service? =
 
-You can reach us through these channels:
-<a href="https://wordpress.org/support/plugin/better-chat-support/">WordPress Plugin Directory</a> || <a href="https://themeatelier.net/create-support-ticket/">Support Ticket</a> || <a href="https://www.facebook.com/ThemeAtelier/">Facebook Page</a>
+No. Live chat, the inbox and email notifications all run inside your WordPress site.
 
-= How do I add the chat bubble to my site? =
+= How do I turn on live chat? =
 
-After activating the plugin, go to **Messenger > Floating Chat** in your WordPress admin. Enter your Facebook Page ID, choose a chat layout, set your agent details, and save. The bubble will appear automatically on your site.
+Go to **Better Chat Support → Live Chat**, switch **Live chat** on and save. New installs start with it on. Sites updating from version 2.x keep their Messenger bubble until you turn live chat on.
 
-= Where do I find my Facebook Page ID? =
+= Where do I answer chats? =
 
-You can find your Page ID in your Facebook Page settings under "About", or by using a Facebook Page ID lookup tool. Enter the ID (numbers only) in the plugin’s Floating Chat settings.
+In **Better Chat Support → Inbox**, or click **Chats** in the admin bar. Keep the Inbox open in a tab to get sounds and desktop notifications.
 
-= Can I add more than one agent? =
+= I'm not getting the notification emails. =
 
-Yes. Multiple agents with a list or grid layout can be added in the premium version.
+Emails are sent through WordPress (`wp_mail`). If other WordPress emails also don't arrive, install an SMTP plugin such as FluentSMTP. Emails are sent by WP-Cron, which runs when your site gets visits; on very quiet sites, set up a real cron job (your host's control panel usually has one) to call `wp-cron.php` every minute or two.
 
-= Can I use the chat button in a specific location on a page? =
+= Does it work with caching plugins and Cloudflare? =
 
-Yes. Use the shortcode `[mcs_messenger]`, the Gutenberg block, or the Elementor widget to place a Messenger button anywhere on your page or post.
+Yes. Pages contain no per-user data, and the chat's own requests are never cached.
 
-= What shortcode attributes are available? =
+If your optimization plugin has a "delay JavaScript" option (LiteSpeed Cache, WP Rocket, Breeze and others), the chat button appears after the visitor first scrolls, taps or moves the mouse, like other delayed scripts. To show it right away, add `better-chat-support` to that option's exclusion list (in LiteSpeed Cache: **Page Optimization → JS Settings → JS Deferred / Delayed Excludes**).
 
-The shortcode supports: `style`, `photo`, `background`, `hover_background`, `text_color`, `icon_color`, `border`, `border_radius`, `padding`, `top_label`, `main_label`, `online`, `offline`, `fbid`, `visibility`, `sizes`, `timezone`, and per-day availability (`sunday` through `saturday`).
+= Can people other than administrators answer chats? =
 
-= Can I show or hide the bubble on specific pages? =
+Yes. Add roles with the `better_chat_support_agent_roles` filter. Those users see only the Inbox, not the plugin settings.
 
-Yes. The visibility option lets you display the bubble everywhere or restrict it to specific pages, posts, or post types.
+= Can I still use the classic Messenger bubble? =
 
-= Can I control the bubble’s position on the screen? =
+Yes. Keep live chat off and the Messenger bubble works as before. With live chat on, Messenger is offered as a button inside the chat window, and shortcode, block and Elementor buttons keep working.
 
-Yes. You can choose from bottom-right, bottom-left, right-middle, and left-middle positions, with pixel-level offset control for each. Independent positioning settings are available for desktop, tablet, and mobile.
+= Is it GDPR friendly? =
 
-= Is this plugin GDPR compatible? =
-
-Yes. The plugin does not save any personal data by default and does not use cookies. You also have an option to show a GDPR compliance notice with a checkbox so users can consent before chatting.
-
-= Does the plugin track analytics? =
-
-Yes. Starting from v2.1.0, the plugin includes a built-in analytics system that tracks visitors, widget views, and conversions. The dashboard shows a performance trendline chart and a device breakdown (desktop, mobile, other), along with country and browser statistics — no third-party analytics service required.
-
-= What is the Leads feature? =
-
-When a visitor submits their information through the name/message form on the chat bubble, it is saved as a lead. You can view, filter, and delete leads from the **Messenger > Dashboard > Leads** page in the admin area.
-
-= Can I customize the look of the bubble? =
-
-Yes. You can choose between Flat and Custom theme styles, pick from 13+ bubble animations, set custom primary and secondary colors, control the bubble icon, tooltip, agent avatar (custom photo or initials), header close button, and add your own CSS.
-
-= Can I set my availability hours? =
-
-Yes. You can configure available hours for each day of the week, set your timezone, and choose what message to show visitors when you are offline.
+Data stays in your database, IP addresses aren't stored, you can require a consent checkbox, and visitor data works with WordPress's export and erase tools. You decide what to ask for before the chat starts.
 
 = Is it translation ready? =
 
-Yes. The plugin is fully translation ready. If your language is not available, you can translate it using any translation plugin or the standard WordPress `.po`/`.mo` workflow.
-
-= Can I add custom CSS or JavaScript? =
-
-Yes. The plugin has a dedicated Advanced settings tab where you can add custom CSS and custom JavaScript that load only when the chat widget is active.
+Yes, including right-to-left languages.
 
 = Will my data be deleted if I uninstall the plugin? =
 
-That depends on your settings. The plugin has a "Clean up data on deletion" option in the Advanced tab. When enabled, all plugin data is removed from the database upon uninstallation.
+Only if **Clean-up Data on Deletion** is on in **Better Chat Support → Settings**. Then all settings, analytics and chats are removed.
 
 == Installation ==
 
-**From WordPress Dashboard (recommended)**
-
-1. Go to **Plugins > Add New** in your WordPress admin.
-2. Search for **Better Chat Support for Messenger**.
-3. Click **Install Now**, then **Activate**.
-
-**Manual Upload**
-
-1. Download the plugin `.zip` file.
-2. Go to **Plugins > Add New > Upload Plugin** and upload the `.zip` file, or extract and upload the plugin folder to `/wp-content/plugins/` via FTP.
-3. Go to **Plugins** and click **Activate** next to Better Chat Support for Messenger.
-
-**After Activation**
-
-4. Go to **Messenger > Floating Chat** in your WordPress admin menu.
-5. Enter your **Facebook Page ID** in the General tab.
-6. Set your agent name, photo, subtitle, and greeting message.
-7. Configure availability hours and timezone if needed.
-8. Choose a bubble layout, position, animation, and theme style.
-9. Click **Save** — the chat bubble will appear on your site immediately.
-10. Visit **Messenger > Dashboard** to monitor visitors, views, conversions, and leads.
+1. In wp-admin go to **Plugins → Add New**, search for **Better Chat Support** and click **Install Now**, then **Activate**.
+2. Go to **Better Chat Support → Live Chat** to set your chat title, greeting, colors, position, business hours, where the chat shows, the questions asked before a chat and who gets email notifications.
+3. Answer chats in **Better Chat Support → Inbox**.
+4. Optional: if you keep live chat off, set up the classic Messenger bubble under **Better Chat Support → Messenger**.
 
 == Screenshots ==
 
-1. Floating Messenger chat box, Flat theme with a left-aligned header — agent avatar with online status, name and reply-time subtitle, the greeting message with the current time, a Send Message button, and the "How may I help you?" chat button (bottom-right).
-2. The same chat box with a centered header — avatar, name, and subtitle stacked in the middle.
-3. The Custom theme — the greeting message sits on a patterned background image below the header.
-4. Call-to-action button styles — pill-shaped Messenger buttons (Button Style 2) and dynamic agent cards showing live "I'm available" and "I'm not available" status based on availability hours.
-5. Built-in Analytics Dashboard showing visitors, views, conversions, conversion rate, a performance trendline chart, and a device breakdown — no third-party service required.
-6. Floating Chat → General with the Live Preview open — pick a chat layout, set your Facebook ID (with Test Link), write the agent message with the "Insert variable" picker, and set timezone and per-day availability. Every change shows in the preview before you save.
-7. Header & Footer settings — close icon, agent photo (initials, custom upload, or none), agent name, online and offline subtitles, header alignment, Send Message button icon and label, and footer text.
-8. Button settings with the Live Preview — Icon or Simple button style, button label, open and close icons, size presets, and normal/hover colors. Borders, padding, notification badge, tooltip, and screen position follow further down the tab.
-9. Appearance settings — auto-open popup with delay, bubble animation, Flat and Custom themes with a background image, primary, secondary and send button colors, Google Fonts, and a custom CSS selector that opens the chat.
-10. Visibility settings — show the chat everywhere or on desktop, tablet, or mobile only, and set include/exclude rules for pages.
-11. Shortcodes — choose a button style and copy a ready-made `[better_chat_support]` shortcode for any post, page, or widget, with every available attribute listed.
-12. Settings — clean-up data on deletion, open chat in a new tab, analytics data retention, tracking of logged-in editors, and custom CSS and JavaScript editors.
-13. The whole admin panel in dark mode — switch between Light, Dark, or System theme from the header.
+1. The chat window on a site: greeting, the visitor's message and a reply, with Messenger and WhatsApp buttons.
+2. Before the chat starts: name, email and message, with an optional consent checkbox.
+3. The Inbox: conversation list, the thread with a reply and an internal note, and the contact panel.
+4. The Inbox on a phone.
+5. Live Chat settings: chat title, greeting, pre-chat questions, email notifications and other channels.
+6. Email to your team about a new chat, with a button to reply in the Inbox.
+7. The classic Messenger bubble and its settings with the live preview.
+8. The built-in analytics dashboard.
 
 == Changelog ==
+= 3.0.0 – 21 December, 2026 =
+* New: Live chat. Visitors chat on your site; replies come from an inbox in wp-admin. Conversations are stored in your own database.
+* New: Inbox with filters, search, replies, internal notes, assign, resolve and spam, contact details, unread counts, sounds and desktop notifications.
+* New: Email notifications for your team and for visitors, with a "Continue the chat" link that reopens the conversation.
+* New: Live Chat settings: title, subtitle, photo, greeting, colors, position, business hours, devices and page rules, name and email questions, consent text, Messenger, WhatsApp and Telegram buttons, and notification options. They are separate from the Messenger bubble's settings; when you update, the bubble's current colors, position, agent, hours and visibility rules are copied over once, so the chat looks the same.
+* New: The Live Chat page has the same layout as the Messenger page: sections down the side, Save and Reset in the toolbar, and a live preview of the real chat window (desktop and mobile) that updates as you type. Messages typed in the preview are not sent.
+* Fixed: With no time zone picked, live chat business hours now follow the site's time zone instead of the visitor's clock.
+* Improved: The admin menu is now "Better Chat Support". "Floating Chat" is renamed "Messenger" (the classic bubble), the shortcode builder is a Shortcodes section of the Messenger page, and the Pro license page is part of the plugin's admin screens.
+* New: Personal data export and erase support for chat visitors.
+* Improved: The front end is about 950 KB lighter. Business hours no longer load moment-timezone, and the new chat button is 3 KB.
+* Improved: Pro is now an add-on to this plugin. Pro 2.x keeps working on its own until you update it.
+* Fixed: Requirements now match the code: WordPress 6.2 and PHP 7.4.
+* Fixed: Updating from version 1.3.x no longer turns the Messenger bubble off. If your Messenger bubble disappeared after an earlier update, go to **Better Chat Support → Messenger** and pick a layout under **Choose Your Chat Experience**.
+* Removed: The 2.6.4 survey notice.
+
+= 2.6.5 – 9 December, 2026 =
+* Tested: WordPress 7.2 compatibility.
+* Improved: Updating deletes the settings and the weekly scheduled task that the Appsero code removed in 2.6.4 left in your database.
+
 = 2.6.4 – 2 December, 2026 =
 * Removed: The leftover Appsero telemetry code. The plugin no longer includes it, and the readme now lists the outside services the plugin can contact.
 * New: A one-question survey notice about free live chat with AI answers inside WordPress. Each answer opens a page on themeatelier.net; nothing is sent unless you click.
@@ -429,6 +379,9 @@ That depends on your settings. The plugin has a "Clean up data on deletion" opti
 * Initial release
 
 == Upgrade Notice ==
+= 3.0.0 =
+Adds free live chat with an inbox and email notifications. Your Messenger bubble keeps working until you turn live chat on. Requires WordPress 6.2 and PHP 7.4. Pro users: update Better Chat Support Pro to 3.0 too.
+
 = 2.6.2 =
 Makes analytics far lighter on your server and adds a data retention setting. Existing analytics are kept and rolled up automatically in the background. Recommended for all users.
 

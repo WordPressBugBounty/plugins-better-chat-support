@@ -86,25 +86,57 @@ document.querySelectorAll(".mSupport-popup-close").forEach((item) => {
 })();
 
 /******************** 03.CHECK AVAILABILITY  ********************/
+// Current weekday (0 = Sunday) and seconds since midnight in `timezone`
+// (an IANA name such as "Asia/Dhaka"), using the browser's Intl API.
+// An empty or unknown timezone falls back to the visitor's local time.
+const WEEKDAYS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+function now_in(timezone) {
+  const d = new Date();
+  if (timezone) {
+    try {
+      const parts = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: timezone,
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23",
+      })
+        .formatToParts(d)
+        .forEach((p) => (parts[p.type] = p.value));
+      return {
+        day: WEEKDAYS[parts.weekday],
+        secs: (+parts.hour % 24) * 3600 + +parts.minute * 60 + +parts.second,
+      };
+    } catch (e) {
+      // Unknown timezone: use local time below.
+    }
+  }
+  return { day: d.getDay(), secs: d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() };
+}
+
+// "HH:mm" → seconds since midnight, or null if it doesn't parse.
+function hhmm_to_secs(value) {
+  const m = /^\s*(\d{1,2}):(\d{2})/.exec(value || "");
+  return m ? +m[1] * 3600 + +m[2] * 60 : null;
+}
+
+// `available` maps day names to "HH:mm-HH:mm" ranges. Times are in the
+// same timezone as `now`. A start time exactly equal to now counts as not yet open.
 function is_available(available, now) {
   let is_available = false;
   let almost_available = false;
   for (let key in available) {
-    if (available.hasOwnProperty(key)) {
-      if (get_day_of_week(key) == now.day()) {
-        let timeRange = available[key].split("-");
-        let tz = now.tz();
-        let start = tz ? moment.tz(timeRange[0], "HH:mm", tz) : moment(timeRange[0], "HH:mm");
-        let end   = tz ? moment.tz(timeRange[1], "HH:mm", tz) : moment(timeRange[1], "HH:mm");
-        // Align start/end to the same date as `now`
-        start.year(now.year()).month(now.month()).date(now.date());
-        end.year(now.year()).month(now.month()).date(now.date());
-
-        if (now.isBetween(start, end)) {
-          is_available = true;
-        } else if (now.isBefore(start)) {
-          almost_available = true;
-        }
+    if (available.hasOwnProperty(key) && get_day_of_week(key) === now.day) {
+      const range = String(available[key]).split("-");
+      const start = hhmm_to_secs(range[0]);
+      const end = hhmm_to_secs(range[1]);
+      if (start === null || end === null) continue;
+      if (now.secs > start && now.secs < end) {
+        is_available = true;
+      } else if (now.secs < start) {
+        almost_available = true;
       }
     }
   }
@@ -150,7 +182,7 @@ if (mSupportUserAvailability !== undefined) {
   mSupportUserAvailability.forEach((item) => {
     const availableTimes = item.getAttribute("data-useravailability");
     const timezone = item.getAttribute("data-timezone");
-    let now = timezone ? moment().tz(timezone) : moment();
+    let now = now_in(timezone);
     let available = is_available(JSON.parse(availableTimes), now);
 
     if (available.is_available || availableTimes == null) {
@@ -198,7 +230,7 @@ if (mSupportButtons !== undefined) {
   mSupportButtons.forEach((item) => {
     const availableTimes = item.getAttribute("data-btnavailablety");
     const timezone = item.getAttribute("data-timezone");
-    let now = timezone ? moment().tz(timezone) : moment();
+    let now = now_in(timezone);
     let available = is_available(JSON.parse(availableTimes), now);
 
     if (available.is_available) {
@@ -230,7 +262,7 @@ if (chatAvailability) {
   const chatAvailableTime = chatAvailability.getAttribute("data-availability");
   if (chatAvailableTime !== undefined) {
     const timezone = chatAvailability.getAttribute("data-timezone");
-    let now = timezone ? moment().tz(timezone) : moment();
+    let now = now_in(timezone);
     let available = is_available(JSON.parse(chatAvailableTime), now);
 
     if(mSupport_agent) {

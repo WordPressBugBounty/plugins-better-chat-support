@@ -25,7 +25,7 @@ class Cli
     public function status()
     {
         global $wpdb;
-        \WP_CLI::log('DB version:   ' . var_export(get_option(Schema::OPTION_VERSION), true) . ' (current ' . Schema::DB_VERSION . ')');
+        \WP_CLI::log('DB version:   ' . wp_json_encode(get_option(Schema::OPTION_VERSION)) . ' (current ' . Schema::DB_VERSION . ')');
         \WP_CLI::log('State:        ' . wp_json_encode(Schema::state()));
         \WP_CLI::log('Retention:    ' . (Settings::retention_days() ?: 'forever') . ' days');
         foreach ([Schema::raw_table(), Schema::daily_table(), Schema::dims_table()] as $table) {

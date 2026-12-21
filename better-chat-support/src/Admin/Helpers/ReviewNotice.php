@@ -60,7 +60,7 @@ class ReviewNotice
 ?>
         <div id="better-chat-support-review-notice" class="better-chat-support-review-notice">
             <div class="better-chat-support-plugin-icon">
-                <img src="<?php echo esc_url(BETTER_CHAT_SUPPORT_DIR_URL . 'src/Admin/HelpPage/assets/images/mcs.png'); ?>" alt="Better Chat Support">
+                <img src="<?php echo esc_url(BETTER_CHAT_SUPPORT_DIR_URL . 'src/Admin/HelpPage/assets/images/bcs-mark.svg'); ?>" alt="" width="80" height="80">
             </div>
             <div class="better-chat-support-notice-text">
                 <h3><?php echo esc_html__('Enjoying', 'better-chat-support') ?> <strong><?php echo esc_html__('Better Chat Support', 'better-chat-support') ?></strong>?</h3>

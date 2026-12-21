@@ -76,8 +76,41 @@ class Frontend
     <?php
     }
 
+    /**
+     * Legacy bubble/button assets. With live chat on, the floating bubble is
+     * replaced by the new widget, so these load only where a shortcode, block
+     * or Elementor widget still needs them.
+     */
     public function enqueue_scripts()
     {
+        if (\ThemeAtelier\BetterChatSupport\Chat\Chat::enabled() && ! self::page_has_legacy_buttons()) {
+            return;
+        }
+        self::enqueue_legacy_assets();
+    }
+
+    /** Whether the current singular content contains a shortcode or block button. */
+    public static function page_has_legacy_buttons(): bool
+    {
+        if (! is_singular()) {
+            return false;
+        }
+        $content = (string) get_post_field('post_content', get_queried_object_id());
+        return has_shortcode($content, 'mcs') || has_shortcode($content, 'better_chat_support') || has_shortcode($content, 'mcs_messenger')
+            || has_block('create-block/better-chat-support-button', $content);
+    }
+
+    /** Enqueue the legacy assets once. Safe to call while rendering (footer fallback). */
+    public static function enqueue_legacy_assets(): void
+    {
+        static $done = false;
+        if ($done) {
+            return;
+        }
+        $done = true;
+        if (! wp_script_is('mcs-main', 'registered')) {
+            (new \ThemeAtelier\BetterChatSupport\Includes\Helpers())->register_all_scripts();
+        }
         $mcs_options = get_option('mcs-opt', []);
         $mcs_settings = get_option('mcs_settings');
         $mcs_custom_css = isset($mcs_settings['mcs_custom_css']) ? $mcs_settings['mcs_custom_css'] : '';
@@ -108,8 +141,6 @@ class Frontend
         /********************
 				Js Enqueue
          ********************/
-        wp_enqueue_script('moment');
-        wp_enqueue_script('moment-timezone');
         wp_enqueue_script('mcs-main');
         wp_enqueue_script('tma-bubble-stack');
 
@@ -210,6 +241,10 @@ class Frontend
 
     public function better_chat_support_chat_popup()
     {
+        // The live chat widget replaces the floating bubble.
+        if (\ThemeAtelier\BetterChatSupport\Chat\Chat::enabled()) {
+            return;
+        }
         $options = get_option('mcs-opt');
         $ch_settings = get_option('mcs_settings');
         self::render_widget($options, $ch_settings, $this->unique_id);
@@ -394,6 +429,12 @@ class Frontend
                 }
                 break;
             default:
+                /**
+                 * Render other classic layouts (Pro adds multi-agent list and grid).
+                 *
+                 * @since 3.0.0
+                 */
+                do_action('better_chat_support_render_chat_template', $chat_type, $options, $ch_settings, $bubble_type, $random, $unique_id);
         }
     }
 }

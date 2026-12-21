@@ -223,7 +223,7 @@ class Tracker
         // $wpdb->query(), not $wpdb->insert(): insert() first runs
         // SHOW FULL COLUMNS to check charsets, a second query per request.
         $wpdb->query($wpdb->prepare(
-            "INSERT INTO `$table` (widget_id, event_type, device_type, country, browser, page_url, session_id) VALUES $placeholders",
+            "INSERT INTO `$table` (widget_id, event_type, device_type, country, browser, page_url, session_id) VALUES $placeholders", // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $placeholders is a fixed (%d,%s,…) group repeated once per row.
             $values
         ));
     }

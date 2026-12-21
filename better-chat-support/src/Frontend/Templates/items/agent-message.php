@@ -41,6 +41,9 @@ if ($before_chat_icon === 'no_icon') {
     }
 }
 
+/** Filter the icon HTML on the Send Message button. @since 3.0.0 */
+$open_icon = (string) apply_filters('better_chat_support_before_chat_icon', $open_icon, $options);
+
 $url = 'https://www.m.me/' . $facebook_id;
 $open_in_new_tab = isset($ch_settings['open_in_new_tab']) ? $ch_settings['open_in_new_tab'] : '';
 $open_in_new_tab = $open_in_new_tab ? '_blank' : '_self';

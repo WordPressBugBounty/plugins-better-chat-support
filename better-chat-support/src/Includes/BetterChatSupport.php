@@ -84,7 +84,6 @@ class BetterChatSupport
         $this->init_actions();
         $this->min = (apply_filters('better_chat_support_dev_mode', false) || WP_DEBUG) ? '' : '.min';
         add_action('plugins_loaded', array($this, 'better_chat_support_load_textdomain'));
-        add_action('plugin_loaded', array($this, 'init_plugin'));
         add_action('admin_enqueue_scripts', array($this, 'backend_enqueue_scripts'));
 
         add_action('elementor/widgets/register', [$this, 'register_better_chat_support_widget']);
@@ -94,6 +93,10 @@ class BetterChatSupport
     {
         // deactivate_plugins('better_chat_support/better_chat_support.php');
 
+        // Skip during bulk activation, WP-CLI and AJAX, where a redirect breaks the flow.
+        if ((defined('WP_CLI') && WP_CLI) || wp_doing_ajax() || isset($_GET['activate-multi']) || isset($_POST['checked'])) { // phpcs:ignore WordPress.Security.NonceVerification -- Only reads whether this is a bulk action.
+            return;
+        }
         if (BETTER_CHAT_SUPPORT_BASENAME === $plugin) {
             $redirect_url = esc_url(admin_url('admin.php?page=mcs-floating#/floating'));
             exit(wp_kses_post(wp_safe_redirect($redirect_url)));
@@ -101,9 +104,9 @@ class BetterChatSupport
     }
 
 
+    /** @deprecated 3.0.0 `better_chat_support_loaded` now fires from the bootstrap. */
     public function init_plugin()
     {
-        do_action('better_chat_support_loaded');
     }
 
     /**

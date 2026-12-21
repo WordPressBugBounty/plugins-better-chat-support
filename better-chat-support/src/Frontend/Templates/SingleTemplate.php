@@ -79,6 +79,16 @@ class SingleTemplate
 		$hover_color = '#fff';
 		$background = $primary;
 		$hover_background = $secondary;
+		/**
+		 * Filter the Send Message button colors (color, hover_color, background, hover_background).
+		 *
+		 * @since 3.0.0
+		 */
+		$send_colors      = (array) apply_filters('better_chat_support_send_button_colors', compact('color', 'hover_color', 'background', 'hover_background'), $options);
+		$color            = $send_colors['color'] ?? $color;
+		$hover_color      = $send_colors['hover_color'] ?? $hover_color;
+		$background       = $send_colors['background'] ?? $background;
+		$hover_background = $send_colors['hover_background'] ?? $hover_background;
 		$floating_button_style = isset($options['opt-button-style']) ? $options['opt-button-style'] : '1';
 		$facebook_id = isset($options['opt-fbid']) ? $options['opt-fbid'] : '';
 
@@ -100,7 +110,8 @@ class SingleTemplate
 		} else {
 			$bubble_position_mobile = '';
 		}
-		$button_style = '';
+		/** Filter an extra class for the floating button style. @since 3.0.0 */
+		$button_style = (string) apply_filters('better_chat_support_button_style_class', '', $options);
 
 		$auto_show_popup   = !empty($options['autoshow-popup']);
 		$auto_open_timeout = isset($options['auto_open_popup_timeout']) ? (int) $options['auto_open_popup_timeout'] : 0;
@@ -117,6 +128,9 @@ class SingleTemplate
 			echo 'mSupport-show ';
 		}
 
+		/** Filter extra classes on the classic bubble (e.g. a color scheme). @since 3.0.0 */
+		echo esc_attr(trim((string) apply_filters('better_chat_support_bubble_classes', '', $options))) . ' ';
+
 		$timeout_attr = ($auto_show_popup && $auto_open_timeout > 0)
 			? ' data-auto-open-timeout="' . esc_attr($auto_open_timeout) . '"'
 			: '';
@@ -127,6 +141,8 @@ class SingleTemplate
 			<?php
 			include Helpers::better_chat_support_locate_template('items/single-template-header.php');
 			include Helpers::better_chat_support_locate_template('items/agent-message.php');
+			/** Fires at the end of the classic chat popup. @since 3.0.0 */
+			do_action('better_chat_support_after_chat_popup', $options, $ch_settings);
 			?>
 		</div>
 		</div>

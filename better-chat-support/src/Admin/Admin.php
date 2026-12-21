@@ -19,7 +19,7 @@ use ThemeAtelier\BetterChatSupport\Admin\SettingsController;
 use ThemeAtelier\BetterChatSupport\Admin\Rest\PreviewRest;
 use ThemeAtelier\BetterChatSupport\Admin\DBUpdates;
 use ThemeAtelier\BetterChatSupport\Admin\Helpers\ReviewNotice;
-use ThemeAtelier\BetterChatSupport\Admin\Helpers\SurveyNotice;
+use ThemeAtelier\BetterChatSupport\Admin\Helpers\LiveChatNotice;
 use ThemeAtelier\BetterChatSupport\Admin\Helpers\ThemeAtelier_Offer_Banner;
 
 /**
@@ -68,13 +68,15 @@ class Admin
         // Database Updater.
         new DBUpdates();
         new ReviewNotice();
-        new SurveyNotice();
+        new LiveChatNotice();
         new Analytics();
         new Dashboard();
         new SettingsController();
         new PreviewRest();
         // Admin Menu
         add_action('admin_menu', array($this, 'add_plugin_page'));
+        // admin_menu, not admin_init: WordPress rejects an unknown ?page= before admin_init.
+        add_action('admin_menu', array($this, 'redirect_old_shortcodes_page'), 1);
 
         // Process Help page plugin activate/deactivate links (React Help page).
         add_filter('admin_footer_text', array($this, 'admin_footer'), 1, 2);
@@ -93,15 +95,31 @@ class Admin
         }
     }
 
+    /**
+     * Shortcodes moved into Messenger as a section. Old links and bookmarks to
+     * admin.php?page=shortcodes land on Messenger with that section open.
+     */
+    public function redirect_old_shortcodes_page()
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only redirect.
+        if (isset($_GET['page']) && 'shortcodes' === $_GET['page'] && current_user_can('manage_options')) {
+            wp_safe_redirect(admin_url('admin.php?page=mcs-floating#/shortcodes'));
+            exit;
+        }
+    }
+
     public function add_plugin_page()
     {
+        // Product names stay untranslated. The icon is the product mark (a chat
+        // bubble with three dots) in one colour, so WordPress can tint it.
+        $icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="7 8 26 25"><path fill="black" fill-rule="evenodd" d="M20 9.5c-6.35 0-11.5 4.53-11.5 10.12 0 3.1 1.6 5.88 4.1 7.74l-.86 4.2 4.27-2.25c1.25.37 2.6.56 3.99.56 6.35 0 11.5-4.53 11.5-10.12S26.35 9.5 20 9.5ZM12.9 19.8a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0ZM18.3 19.8a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0ZM23.7 19.8a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0Z"/></svg>';
         add_menu_page(
-            esc_html__('Messenger', 'better-chat-support'),
-            esc_html__('Messenger', 'better-chat-support'),
+            'Better Chat Support',
+            'Better Chat Support',
             'manage_options',
             'mcs',
             [$this, 'render_react_page'],
-            'dashicons-format-status',
+            'data:image/svg+xml;base64,' . base64_encode($icon), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Menu icon data URI.
             65
         );
         add_submenu_page(
@@ -112,24 +130,34 @@ class Admin
             'mcs',
             [$this, 'render_react_page']
         );
+        $unread = \ThemeAtelier\BetterChatSupport\Chat\Chat::enabled() ? \ThemeAtelier\BetterChatSupport\Chat\Store::unread_total() : 0;
         add_submenu_page(
             'mcs',
-            esc_html__('Floating Chat', 'better-chat-support'),
-            esc_html__('Floating Chat', 'better-chat-support'),
+            esc_html__('Inbox', 'better-chat-support'),
+            // Always printed (hidden at zero) so the Inbox can update it live.
+            esc_html__('Inbox', 'better-chat-support') . ' <span class="awaiting-mod bcs-menu-count"' . ($unread ? '' : ' style="display:none"') . '><span>' . (int) $unread . '</span></span>',
+            \ThemeAtelier\BetterChatSupport\Chat\Capabilities::MANAGE_CHATS,
+            'mcs-inbox',
+            [$this, 'render_react_page']
+        );
+        add_submenu_page(
+            'mcs',
+            esc_html__('Live Chat', 'better-chat-support'),
+            esc_html__('Live Chat', 'better-chat-support'),
+            'manage_options',
+            'mcs-live-chat',
+            [$this, 'render_react_page']
+        );
+        add_submenu_page(
+            'mcs',
+            'Messenger',
+            'Messenger',
             'manage_options',
             'mcs-floating',
             [$this, 'render_react_page']
         );
         do_action('better_chat_support_before_upgrade_pro_menu');
 
-        add_submenu_page(
-            'mcs',
-            esc_html__('Shortcodes', 'better-chat-support'),
-            __('Shortcodes', 'better-chat-support'),
-            'manage_options',
-            'shortcodes',
-            [$this, 'render_react_page']
-        );
         add_submenu_page(
             'mcs',
             esc_html__('Settings', 'better-chat-support'),
@@ -147,7 +175,8 @@ class Admin
             [$this, 'render_react_page']
         );
 
-        add_submenu_page(
+        // No upsell once Pro is active.
+        if (! better_chat_support_is_pro()) add_submenu_page(
             'mcs',
             esc_html__('Upgrade To Premium', 'better-chat-support'),
             sprintf(
@@ -173,7 +202,9 @@ class Admin
             // sprintf('<a style="font-weight: bold;color:#171717" target="_blank" href="'. BETTER_CHAT_SUPPORT_DEMO_URL .'?ref=1">' . esc_html__('Go Pro', 'better-chat-support') . '</a>'),
         );
 
-        $links[] = sprintf('<a style="font-weight: bold;color:#35b747" target="_blank" href="' . BETTER_CHAT_SUPPORT_DEMO_URL . '?utm_source=better_chat_support_plugin&utm_medium=action_link&utm_campaign=regular">%s</a>', esc_html__('Go Pro', 'better-chat-support'));
+        if (! better_chat_support_is_pro()) {
+            $links[] = sprintf('<a style="font-weight: bold;color:#35b747" target="_blank" href="' . BETTER_CHAT_SUPPORT_DEMO_URL . '?utm_source=better_chat_support_plugin&utm_medium=action_link&utm_campaign=regular">%s</a>', esc_html__('Go Pro', 'better-chat-support'));
+        }
 
         return array_merge($new_links, $links);
     }
@@ -208,16 +239,10 @@ class Admin
     public function admin_footer($text)
     {
         $screen = get_current_screen();
-        if (
-            'toplevel_page_mcs' === $screen->id
-            || 'messenger_page_mcs-floating' === $screen->id
-            || 'messenger_page_shortcodes' === $screen->id
-            || 'messenger_page_settings' === $screen->id
-            || 'messenger_page_mcs-help' === $screen->id
-        ) {
+        if (in_array(Dashboard::page_slug($screen), ['mcs', 'mcs-floating', 'settings', 'mcs-help'], true)) {
             return '<i>' . sprintf(
                 /* translators: 1: start strong tag, 2: close strong tag. 3: start link 4: close link */
-                __('Enjoying %1$sBetter Chat Support for Messenger?%2$s Please rate us %3$sWordPress.org%4$s. Your positive feedback will help us grow more. Thank you! 😊', 'better-chat-support'),
+                __('Enjoying %1$sBetter Chat Support?%2$s Please rate us %3$sWordPress.org%4$s. Your positive feedback will help us grow more. Thank you! 😊', 'better-chat-support'),
                 '<strong>',
                 '</strong>',
                 '<span class="better-chat-support-footer-text-star">★★★★★</span> <a href="https://wordpress.org/support/plugin/better-chat-support/reviews/#new-post" target="_blank">',

@@ -8,14 +8,31 @@ if (! defined('ABSPATH')) {
 
 class Dashboard
 {
-    /** WordPress screen IDs where we load the React admin app. */
-    private const REACT_SCREENS = [
-        'toplevel_page_mcs',
-        'messenger_page_mcs-floating',
-        'messenger_page_shortcodes',
-        'messenger_page_settings',
-        'messenger_page_mcs-help',
-    ];
+    /** `?page=` slugs of the admin pages the React app runs on. */
+    public const PAGE_SLUGS = ['mcs', 'mcs-inbox', 'mcs-live-chat', 'mcs-floating', 'settings', 'mcs-help', 'bcs-license'];
+
+    /**
+     * The `?page=` slug of the current screen when it is one of ours, else ''.
+     *
+     * Screen IDs of submenu pages start with the sanitized (and translated)
+     * menu title, so they are compared through get_plugin_page_hookname()
+     * rather than written out.
+     *
+     * @param \WP_Screen|null $screen Screen, or null for the current one.
+     */
+    public static function page_slug($screen = null): string
+    {
+        $screen = $screen ?: (function_exists('get_current_screen') ? get_current_screen() : null);
+        if (! $screen) {
+            return '';
+        }
+        foreach (self::PAGE_SLUGS as $slug) {
+            if ($screen->id === get_plugin_page_hookname($slug, 'mcs' === $slug ? '' : 'mcs')) {
+                return $slug;
+            }
+        }
+        return '';
+    }
 
     public function __construct()
     {
@@ -26,7 +43,7 @@ class Dashboard
     public function suppress_notices_and_fix_layout(): void
     {
         $screen = get_current_screen();
-        if (!$screen || !in_array($screen->id, self::REACT_SCREENS, true)) {
+        if (!$screen || '' === self::page_slug($screen)) {
             return;
         }
 
@@ -81,7 +98,7 @@ class Dashboard
     public function enqueue_scripts(string $hook): void
     {
         $screen = get_current_screen();
-        if (!$screen || !in_array($screen->id, self::REACT_SCREENS, true)) {
+        if (!$screen || '' === self::page_slug($screen)) {
             return;
         }
 
@@ -145,18 +162,29 @@ class Dashboard
         add_action('admin_print_scripts', function () use ($rest_url, $nonce, $screen, $has_global_chat, $preload_opt, $preload_settings) {
             $data = [
                 'restUrl'     => $rest_url,
+                'chatRestUrl' => esc_url_raw(rest_url('better-chat-support/v2')),
+                'proRestUrl'  => better_chat_support_is_pro() ? esc_url_raw(rest_url('better-chat-support-pro/v1')) : '',
+                'chatEnabled' => \ThemeAtelier\BetterChatSupport\Chat\Chat::enabled(),
+                // Live Chat page: defaults for "Reset this section", and the
+                // front-end widget config the live preview starts from.
+                'chatDefaults' => current_user_can('manage_options') ? \ThemeAtelier\BetterChatSupport\Chat\Settings::defaults() : null,
+                'chatPreview'  => current_user_can('manage_options') ? \ThemeAtelier\BetterChatSupport\Chat\Widget::preview_config() : null,
+                'canManageChats' => \ThemeAtelier\BetterChatSupport\Chat\Capabilities::current_user_can_manage(),
+                'canManageOptions' => current_user_can('manage_options'),
+                'userId'      => get_current_user_id(),
                 'nonce'       => $nonce,
                 'version'     => BETTER_CHAT_SUPPORT_VERSION,
                 'adminUrl'    => esc_url(admin_url('admin.php')),
-                'currentPage' => $screen->id,
+                'currentPage' => self::page_slug($screen),
                 'pluginUrl'   => esc_url(BETTER_CHAT_SUPPORT_DIR_URL),
                 'userName'    => wp_get_current_user()->first_name ?: wp_get_current_user()->display_name,
+                'siteName'    => wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES),
                 // Prefill the onboarding newsletter opt-in with the admin's email.
                 'adminEmail'  => sanitize_email(wp_get_current_user()->user_email),
                 'docsUrl'     => esc_url(defined('BETTER_CHAT_SUPPORT_DOCS_URL') ? BETTER_CHAT_SUPPORT_DOCS_URL : ''),
                 'demoUrl'     => esc_url(defined('BETTER_CHAT_SUPPORT_DEMO_URL') ? BETTER_CHAT_SUPPORT_DEMO_URL : ''),
-                // Free build: analytics (Traffic Breakdown) is a locked Pro feature.
-                'isPro'       => false,
+                // True when the Pro add-on is active; unlocks Pro options in the UI.
+                'isPro'       => better_chat_support_is_pro(),
                 // First-run setup wizard signal: true until a Facebook ID is saved.
                 // The React Floating Chat page shows the animated onboarding overlay
                 // when this is true (and the user has not dismissed it locally).
@@ -615,14 +643,14 @@ class Dashboard
                     'Hot'                       => esc_html__('Hot', 'better-chat-support'),
                     'active'                    => esc_html__('active', 'better-chat-support'),
                     'Upgrading To Pro!'         => esc_html__('Upgrading To Pro!', 'better-chat-support'),
-                    'Welcome to Better Chat Support for Messenger!' => esc_html__('Welcome to Better Chat Support for Messenger!', 'better-chat-support'),
-                    'Thank you for installing Better Chat Support for Messenger! This playlist will help you get started with the plugin. Enjoy!' => esc_html__('Thank you for installing Better Chat Support for Messenger! This playlist will help you get started with the plugin. Enjoy!', 'better-chat-support'),
+                    'Welcome to Better Chat Support!' => esc_html__('Welcome to Better Chat Support!', 'better-chat-support'),
+                    'Thank you for installing Better Chat Support! This playlist will help you get started with the plugin. Enjoy!' => esc_html__('Thank you for installing Better Chat Support! This playlist will help you get started with the plugin. Enjoy!', 'better-chat-support'),
                     'Overview'                  => esc_html__('Overview', 'better-chat-support'),
                     'Better Chat Support Plugin - Overview' => esc_html__('Better Chat Support Plugin - Overview', 'better-chat-support'),
                     'Plugin Settings'           => esc_html__('Plugin Settings', 'better-chat-support'),
                     'Upgrade To Pro'            => esc_html__('Upgrade To Pro', 'better-chat-support'),
                     'Documentation'             => esc_html__('Documentation', 'better-chat-support'),
-                    'Explore Messenger Chat Support plugin capabilities in our enriched documentation.' => esc_html__('Explore Messenger Chat Support plugin capabilities in our enriched documentation.', 'better-chat-support'),
+                    'Explore Better Chat Support plugin capabilities in our enriched documentation.' => esc_html__('Explore Better Chat Support plugin capabilities in our enriched documentation.', 'better-chat-support'),
                     'Technical Support'         => esc_html__('Technical Support', 'better-chat-support'),
                     'For personalized assistance, reach out to our skilled support team for prompt help.' => esc_html__('For personalized assistance, reach out to our skilled support team for prompt help.', 'better-chat-support'),
                     'Hire Us!'                  => esc_html__('Hire Us!', 'better-chat-support'),

@@ -65,6 +65,9 @@ class ButtonTemplate
 		$bubble_visibility = isset($options['bubble-visibility']) ? $options['bubble-visibility'] : 'everywhere';
 		echo '<div id="' . esc_attr($unique_id) . '" class="mSupport_bubble no_bubble mSupport ' . esc_attr($bubble_position) . ' ' . esc_attr($bubble_position_tablet) . ' ' . esc_attr($bubble_position_mobile) . ' mSupport-' . esc_attr($bubble_visibility) . '-only ';
 
+		/** This filter is documented in SingleTemplate.php. */
+		echo esc_attr(trim((string) apply_filters('better_chat_support_bubble_classes', '', $options))) . ' ';
+
 		// Add position-specific class if position is 'left'.
 		if ('left' === $bubble_position) {
 			echo 'mSupport-left';

@@ -35,6 +35,7 @@ class CustomShortcode
 	 */
 	public function mcs_custom_buttons_shortcode($atts)
 	{
+		\ThemeAtelier\BetterChatSupport\Frontend\Frontend::enqueue_legacy_assets();
 		// Function implementation goes here.
 		$atts = shortcode_atts(
 			array(

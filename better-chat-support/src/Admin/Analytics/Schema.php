@@ -167,10 +167,10 @@ class Schema
             $alter = "ALTER TABLE `$raw` " . implode(', ', $parts);
             // Online where the server supports it, so inserts keep working.
             $suppress = $wpdb->suppress_errors(true);
-            $ok       = $wpdb->query($alter . ', ALGORITHM=INPLACE, LOCK=NONE') !== false;
+            $ok       = $wpdb->query($alter . ', ALGORITHM=INPLACE, LOCK=NONE') !== false; // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is $wpdb->prefix plus a constant; index names come from a fixed list.
             $wpdb->suppress_errors($suppress);
             if (! $ok) {
-                $ok = $wpdb->query($alter) !== false;
+                $ok = $wpdb->query($alter) !== false; // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Same fixed statement as above.
             }
         }
 
