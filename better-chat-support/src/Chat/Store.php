@@ -66,6 +66,21 @@ class Store
         return $row ?: null;
     }
 
+    /**
+     * Give a contact an email address, only when they have none yet (a visitor asking for a transcript).
+     *
+     * @since 3.1.0
+     */
+    public static function set_contact_email(int $id, string $email): bool
+    {
+        global $wpdb;
+        $email = mb_substr(sanitize_email($email), 0, 190);
+        if (! is_email($email)) {
+            return false;
+        }
+        return (bool) $wpdb->query($wpdb->prepare("UPDATE %i SET email = %s WHERE id = %d AND email = ''", Schema::table('contacts'), $email, $id));
+    }
+
     public static function touch_contact(int $id): void
     {
         global $wpdb;
@@ -91,6 +106,7 @@ class Store
             'status'     => 'open',
             'token_hash' => VisitorAuth::hash($token),
             'source_url' => isset($args['source_url']) ? esc_url_raw($args['source_url']) : null,
+            'department_id' => ! empty($args['department_id']) ? (int) $args['department_id'] : null,
             'created_at' => $now,
             'updated_at' => $now,
         ]);
@@ -136,6 +152,14 @@ class Store
         if (isset($changes['handled_by']) && in_array($changes['handled_by'], ['bot', 'human'], true)) {
             $data['handled_by'] = $changes['handled_by'];
         }
+        if (array_key_exists('department_id', $changes)) {
+            $dep = (int) $changes['department_id'];
+            if (0 === $dep) {
+                $data['department_id'] = null;
+            } elseif (Departments::get($dep)) {
+                $data['department_id'] = $dep;
+            }
+        }
         if (array_key_exists('assignee_id', $changes)) {
             $assignee = (int) $changes['assignee_id'];
             if (0 === $assignee) {
@@ -145,17 +169,130 @@ class Store
             }
         }
         if ($data) {
+            $before             = isset($data['status']) ? self::get_conversation($id) : null;
             $data['updated_at'] = self::now();
             $wpdb->update(Schema::table('conversations'), $data, ['id' => $id]);
+            if ($before && $before['status'] !== $data['status']) {
+                $after = self::get_conversation($id);
+                /**
+                 * Fires when a conversation's status changes (open, pending, resolved, spam).
+                 *
+                 * @param array  $conversation The updated conversation.
+                 * @param string $old_status   The status before.
+                 * @since 3.1.0
+                 */
+                do_action('better_chat_support_conversation_status_changed', $after, (string) $before['status']);
+                return $after;
+            }
         }
         return self::get_conversation($id);
+    }
+
+    /** Most tags on one conversation, and longest tag. */
+    const MAX_TAGS       = 10;
+    const MAX_TAG_LENGTH = 30;
+    /** Option holding the tags used so far, for suggestions in the Inbox. */
+    const OPTION_TAGS = 'bcs_chat_tags';
+
+    /**
+     * Normalise one tag: lowercase, letters/numbers/spaces/dashes, trimmed.
+     *
+     * @since 3.1.0
+     */
+    public static function clean_tag($tag): string
+    {
+        $tag = function_exists('mb_strtolower') ? mb_strtolower((string) $tag) : strtolower((string) $tag);
+        $tag = preg_replace('/[^\p{L}\p{N} _-]+/u', '', $tag);
+        $tag = trim(preg_replace('/\s+/', ' ', (string) $tag));
+        return function_exists('mb_substr') ? mb_substr($tag, 0, self::MAX_TAG_LENGTH) : substr($tag, 0, self::MAX_TAG_LENGTH);
+    }
+
+    /** Tags stored as ",billing,refund," so one LIKE finds a whole tag. @return string[] */
+    public static function tags_from_column($column): array
+    {
+        return array_values(array_filter(explode(',', (string) $column), 'strlen'));
+    }
+
+    /**
+     * Replace a conversation's tags.
+     *
+     * @param string[] $tags
+     * @return array|null The updated conversation.
+     * @since 3.1.0
+     */
+    public static function set_tags(int $id, array $tags): ?array
+    {
+        global $wpdb;
+        $clean = [];
+        foreach ($tags as $tag) {
+            $tag = self::clean_tag($tag);
+            if ('' !== $tag && ! in_array($tag, $clean, true)) {
+                $clean[] = $tag;
+            }
+        }
+        $clean  = array_slice($clean, 0, self::MAX_TAGS);
+        $column = $clean ? ',' . implode(',', $clean) . ',' : '';
+        // Ten tags of 30 characters fit, but multibyte tags can be longer in bytes: drop tags from the end until it fits.
+        while (strlen($column) > 255 && $clean) {
+            array_pop($clean);
+            $column = $clean ? ',' . implode(',', $clean) . ',' : '';
+        }
+        $wpdb->update(Schema::table('conversations'), ['tags' => $column, 'updated_at' => self::now()], ['id' => $id]);
+        if ($clean) {
+            $known = array_values(array_unique(array_merge($clean, (array) get_option(self::OPTION_TAGS, []))));
+            update_option(self::OPTION_TAGS, array_slice($known, 0, 200), false);
+        }
+        return self::get_conversation($id);
+    }
+
+    /** Tags used so far, most recent first. @return string[] */
+    public static function known_tags(): array
+    {
+        return array_values(array_filter(array_map('strval', (array) get_option(self::OPTION_TAGS, [])), 'strlen'));
+    }
+
+    /** Stored rating values: a thumbs-up is 5 and a thumbs-down 1, so a 1–5 scale can be added later. */
+    const RATING_GOOD = 5;
+    const RATING_BAD  = 1;
+
+    /**
+     * Save the visitor's rating once. An optional comment is kept as an internal note for the team.
+     *
+     * @return array|null The updated conversation, or null if it was already rated.
+     * @since 3.1.0
+     */
+    public static function rate_conversation(int $id, bool $good, string $comment = ''): ?array
+    {
+        global $wpdb;
+        $done = $wpdb->query($wpdb->prepare(
+            "UPDATE %i SET rating = %d, updated_at = %s WHERE id = %d AND rating IS NULL",
+            Schema::table('conversations'), $good ? self::RATING_GOOD : self::RATING_BAD, self::now(), $id
+        ));
+        if (! $done) {
+            return null;
+        }
+        $comment = trim(mb_substr(sanitize_textarea_field($comment), 0, 1000));
+        if ('' !== $comment) {
+            /* translators: %s: the visitor's comment. */
+            self::add_message($id, 'system', sprintf($good ? __('Rated the chat good: %s', 'better-chat-support') : __('Rated the chat bad: %s', 'better-chat-support'), $comment), null, true);
+        }
+        return self::get_conversation($id);
+    }
+
+    /** 'good' | 'bad' | null for a stored rating. */
+    public static function rating_label($rating): ?string
+    {
+        if (null === $rating || '' === $rating) {
+            return null;
+        }
+        return (int) $rating >= 3 ? 'good' : 'bad';
     }
 
     /**
      * Inbox list, newest activity first, with keyset paging.
      *
      * @param array $args status (open|pending|resolved|spam|all), assignee (int|'me'|'unassigned'),
-     *                    search, before (cursor: a last_message_id), limit.
+     *                    department (id|'mine'|'none'), tag, search, before (cursor: a last_message_id), limit.
      * @return array{items: array[], next: ?string}
      */
     public static function list_conversations(array $args = []): array
@@ -183,6 +320,27 @@ class Store
         } elseif (is_numeric($assignee) && (int) $assignee > 0) {
             $where[] = 'c.assignee_id = %d';
             $vals[]  = (int) $assignee;
+        }
+
+        // Department: an id, or 'mine' (the current user's departments plus chats with none).
+        $dep = $args['department'] ?? '';
+        if ('mine' === $dep) {
+            $mine = Departments::of_user(get_current_user_id());
+            if ($mine) {
+                $where[] = '(c.department_id IS NULL OR c.department_id IN (' . implode(',', array_fill(0, count($mine), '%d')) . '))';
+                array_push($vals, ...$mine);
+            }
+        } elseif ('none' === $dep) {
+            $where[] = 'c.department_id IS NULL';
+        } elseif (is_numeric($dep) && (int) $dep > 0) {
+            $where[] = 'c.department_id = %d';
+            $vals[]  = (int) $dep;
+        }
+
+        $tag = self::clean_tag($args['tag'] ?? '');
+        if ('' !== $tag) {
+            $where[] = 'c.tags LIKE %s';
+            $vals[]  = '%,' . $wpdb->esc_like($tag) . ',%';
         }
 
         if (! empty($args['search'])) {
@@ -255,12 +413,16 @@ class Store
     /**
      * Add a message and update the conversation summary and unread counters.
      *
+     * @param array $attachments Records from Attachments::store() (3.1). With no body, the text becomes "📎 name".
      * @return array|null The stored message, or null if the body was empty.
      */
-    public static function add_message(int $conversation_id, string $sender_type, string $body, ?int $sender_id = null, bool $is_internal = false): ?array
+    public static function add_message(int $conversation_id, string $sender_type, string $body, ?int $sender_id = null, bool $is_internal = false, array $attachments = []): ?array
     {
         global $wpdb;
         $body = self::clean_body($body);
+        if ('' === $body && $attachments) {
+            $body = Attachments::auto_body($attachments); // @since 3.1.0
+        }
         if ('' === $body || ! in_array($sender_type, self::SENDER_TYPES, true)) {
             return null;
         }
@@ -270,6 +432,7 @@ class Store
             'sender_type'     => $sender_type,
             'sender_id'       => $sender_id,
             'body'            => $body,
+            'attachments'     => $attachments ? wp_json_encode(array_values($attachments)) : null,
             'is_internal'     => $is_internal ? 1 : 0,
             'created_at'      => $now,
         ]);
@@ -309,6 +472,17 @@ class Store
          */
         do_action('better_chat_support_message_added', $message, $conversation_id);
         return $message;
+    }
+
+    /** Has a person on the team (not the AI, not a note) replied in this conversation? @since 3.1.0 */
+    public static function has_agent_reply(int $conversation_id): bool
+    {
+        global $wpdb;
+        return (bool) $wpdb->get_var($wpdb->prepare(
+            "SELECT 1 FROM %i WHERE conversation_id = %d AND sender_type = 'agent' AND is_internal = 0 LIMIT 1",
+            Schema::table('messages'),
+            $conversation_id
+        ));
     }
 
     public static function get_message(int $id): ?array

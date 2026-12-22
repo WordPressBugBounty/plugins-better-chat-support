@@ -44,14 +44,31 @@ class Format
         return '';
     }
 
+    /**
+     * Files on a message, with REST URLs (same auth as the messages), and
+     * whether the body is only the automatic "📎 name" text. @since 3.1.0
+     */
+    private static function files(array $m, string $route): ?array
+    {
+        $files = Attachments::of($m);
+        if (! $files) {
+            return null;
+        }
+        return [
+            'items'     => Attachments::for_client($m, rest_url('better-chat-support/v2/' . $route)),
+            'auto_body' => Attachments::auto_body($files) === $m['body'],
+        ];
+    }
+
     /** A message as a visitor sees it (no internal notes, no ids of staff). */
-    public static function message_for_visitor(array $m): array
+    public static function message_for_visitor(array $m, string $conversation_uuid = ''): array
     {
         return [
             'id'         => (int) $m['id'],
             'sender'     => $m['sender_type'],
             'name'       => self::sender_name($m),
             'body'       => $m['body'],
+            'files'      => '' !== $conversation_uuid ? self::files($m, 'chat/conversations/' . $conversation_uuid . '/files') : null,
             'created_at' => self::time($m['created_at']),
             'read'       => null !== $m['read_at'],
         ];
@@ -66,6 +83,7 @@ class Format
             'name'        => self::sender_name($m),
             'body'        => $m['body'],
             'is_internal' => (bool) $m['is_internal'],
+            'files'       => self::files($m, 'inbox/files'),
             'created_at'  => self::time($m['created_at']),
             'read_at'     => self::time($m['read_at']),
         ];
@@ -78,6 +96,7 @@ class Format
             'status'         => $c['status'],
             'unread'         => (int) $c['unread_contact'],
             'last_message_id' => (int) $c['last_message_id'],
+            'rating'         => Store::rating_label($c['rating'] ?? null),
         ];
     }
 
@@ -98,6 +117,9 @@ class Format
             'preview'         => $c['preview'],
             'source_url'      => $c['source_url'],
             'unread'          => (int) $c['unread_agent'],
+            'rating'          => Store::rating_label($c['rating'] ?? null),
+            'tags'            => Store::tags_from_column($c['tags'] ?? ''),
+            'department_id'   => ! empty($c['department_id']) ? (int) $c['department_id'] : null,
             'last_message_id' => (int) $c['last_message_id'],
             'last_message_at' => self::time($c['last_message_at']),
             'created_at'      => self::time($c['created_at']),

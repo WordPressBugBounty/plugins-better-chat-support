@@ -75,6 +75,17 @@ function better_chat_support_delete_plugin_data()
 	}
 	delete_option('bcs_chat_db_version');
 	delete_option('bcs_chat_settings');
+	delete_option('bcs_chat_tags');
+	delete_option('bcs_chat_blocked');
+	// Files sent in chat (3.1).
+	$better_chat_support_files = trailingslashit(wp_upload_dir(null, false)['basedir']) . 'bcs-chat';
+	if (is_dir($better_chat_support_files)) {
+		$better_chat_support_it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($better_chat_support_files, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+		foreach ($better_chat_support_it as $better_chat_support_f) {
+			$better_chat_support_f->isDir() ? rmdir($better_chat_support_f->getPathname()) : unlink($better_chat_support_f->getPathname()); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir, WordPress.WP.AlternativeFunctions.unlink_unlink
+		}
+		rmdir($better_chat_support_files); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+	}
 	wp_unschedule_hook('better_chat_support_notify');
 	delete_option('bcs_caps_version');
 	foreach (wp_roles()->role_objects as $better_chat_support_role) {

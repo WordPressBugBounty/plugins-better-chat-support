@@ -5,7 +5,7 @@ Donate Link: https://betterchatsupport.com/
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.0.0
+Stable tag: 3.1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +23,7 @@ Everything runs on your own site. Conversations are stored in your WordPress dat
 
 - **Your data stays yours.** Chats live in your database. No third-party chat service, no tracking cookies.
 - **No monthly fees.** Unlimited conversations in the free version.
-- **Fast.** The chat button adds about 3 KB to your pages. The chat window loads only when a visitor opens it.
+- **Fast.** The chat button adds under 4 KB to your pages. The chat window loads only when a visitor opens it.
 - **Works with page caching.** No nonces in the page, so cached pages keep working. Tested with LiteSpeed Cache, Autoptimize, Breeze and Cloudflare.
 - **Messenger, WhatsApp and Telegram too.** Visitors who prefer those apps get one-tap buttons in the chat window.
 
@@ -35,6 +35,10 @@ Everything runs on your own site. Conversations are stored in your WordPress dat
 * **Before the chat starts** – Ask for name and email as optional or required, and add a consent checkbox with your own text.
 * **Business hours** – Outside your hours the chat says you're away and asks for an email so you can reply later.
 * **Unread badge** – Visitors see when you've replied, even after they close the window or reload the page.
+* **Files** – Optionally let visitors send images and PDFs. Files are stored privately, and photos are saved again without hidden data such as GPS location.
+* **Departments** – With two or more, visitors pick one before chatting and the right team is emailed.
+* **Rating and transcripts** – Ask "How was this chat?" when you resolve it, and let visitors email themselves a copy of the conversation.
+* **For developers** – A JavaScript API (`BetterChatSupport.open()`, `prefill()`, `on()`), browser events and Google Tag Manager events.
 * **Accessible** – Keyboard friendly, screen-reader announcements for new messages, reduced-motion support, right-to-left languages.
 
 **Inbox in wp-admin**
@@ -42,6 +46,9 @@ Everything runs on your own site. Conversations are stored in your WordPress dat
 * **All conversations in one place** – Filter by Open, Mine, Unassigned, Resolved and Spam, and search by name, email or message.
 * **Reply and add internal notes** – Notes are only visible to your team.
 * **Assign, resolve and mark as spam** – A visitor writing again reopens a resolved chat.
+* **Tags and departments** – Tag conversations, filter by tag or department, and move a chat to another department.
+* **Send files** – Share images and PDFs from the Inbox, also in internal notes.
+* **Block visitors** – Stop abusive visitors from starting new chats.
 * **Contact details** – Email, first and last visit, the page the chat started on, and earlier conversations.
 * **Stay notified** – Unread count in the menu, admin bar and browser tab, a sound, and optional desktop notifications.
 * **Team access** – Administrators answer chats by default; give other roles access with a filter.
@@ -61,7 +68,7 @@ Everything runs on your own site. Conversations are stored in your WordPress dat
 
 == Pro ==
 
-Pro adds an AI assistant that answers from your own pages, posts, products and FAQs (using your own OpenAI, Anthropic or Gemini key), WooCommerce order lookup in the chat, saved replies, routing and departments, and multi-agent layouts for the classic bubble. [Learn more](https://betterchatsupport.com/pricing/).
+Pro adds an AI assistant that answers from your own pages, posts, products and FAQs (using your own OpenAI, Anthropic or Gemini key), WooCommerce order lookup in the chat, saved replies, and multi-agent layouts for the classic bubble. [Learn more](https://betterchatsupport.com/pricing/).
 
 == Privacy ==
 
@@ -70,9 +77,10 @@ When live chat is on, the plugin stores in your WordPress database:
 * the visitor's name and email, if they enter them;
 * their messages and your replies;
 * the page the chat started on, and the browser's user-agent string;
-* when they were first and last seen.
+* when they were first and last seen;
+* files they send in the chat, if you let visitors send files.
 
-IP addresses are not stored. The visitor's browser keeps a random key in local storage so they can come back to the same conversation; it is not a tracking cookie.
+IP addresses are not stored. Each chat keeps a code made from the visitor's network address with a secret key of your site, not the address itself, used only to block abusive visitors. The visitor's browser keeps a random key in local storage so they can come back to the same conversation; it is not a tracking cookie.
 
 Visitor data can be exported and erased with WordPress's own tools (**Tools → Export Personal Data** and **Erase Personal Data**), and the plugin adds suggested text to your privacy policy page guide.
 
@@ -161,6 +169,24 @@ Only if **Clean-up Data on Deletion** is on in **Better Chat Support → Setting
 8. The built-in analytics dashboard.
 
 == Changelog ==
+= 3.1.1 – 22 December, 2026 =
+* Improved: **Live Chat → Departments** shows each saved department's number, for site code such as `BetterChatSupport.open({ department: 2 })`.
+* Fixed: The help text of **Block visitor** in the Inbox now says what it blocks: the visitor's email address, and their network address for 7 days.
+* Fixed: The holiday sale notice showed the old plugin name and logo.
+
+= 3.1.0 – 22 December, 2026 =
+* New: JavaScript API for site code: `BetterChatSupport.open()`, `close()`, `prefill()` and `on()`, plus `bcs:*` browser events.
+* New: Google Tag Manager events (`bcs_open`, `bcs_chat_started`, `bcs_message_sent`, `bcs_reply` …) with no visitor data in them. Turn them off with the `better_chat_support_datalayer` filter.
+* New: Any link to `#bcs-open` opens the chat.
+* New: Satisfaction rating. When you resolve a chat, the visitor is asked "How was this chat?" (good or bad, with an optional comment). Ratings show in the Inbox, and the Dashboard shows chats, resolved chats and the satisfaction rate. Turn it off under **Live Chat → Notifications**.
+* New: Chat transcripts. Visitors can tap "Email me this chat" to get a copy by email (they are asked for an email if they did not give one), agents can send one from the Inbox, and you can send one automatically when a chat is resolved (**Live Chat → Notifications**, off by default).
+* New: Tags on conversations. Add tags in the Inbox (with suggestions from tags you used before), see them in the list, and click a tag to show only those chats.
+* New: Block visitor. Blocking a chat in the Inbox moves it to Spam and stops new chats from that visitor's email address, and from their network (IP) address for 7 days. Only codes made with a secret key of your site are stored, not the email or IP address itself. Unblock any time.
+* New: Files in chat. Turn on **Live Chat → Pre-chat → Let visitors send files** and visitors can send images (JPG, PNG, GIF, WebP) and PDFs up to 5 MB. Agents can send files from the Inbox at any time, also in internal notes. Files are checked by their contents, stored privately and only open for the visitor and your team; photos are saved again without hidden data such as GPS location. Privacy erase deletes them.
+* New: Departments (**Live Chat → Departments**). With two or more, visitors choose one in the pre-chat form, and a new message emails that department's agents (and its own address) instead of everyone. In the Inbox, agents start on "My departments", can filter by department and move a chat to another one. Site code can preselect one with `BetterChatSupport.open({ department: 2 })`.
+* Improved: Saving the live chat settings clears the page cache of Breeze (including Varnish), WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, SiteGround Speed Optimizer, WP Fastest Cache, Cache Enabler, Hummingbird and Nginx Helper, so changes show on cached pages right away. Turn it off with the `better_chat_support_clear_page_cache` filter.
+* New: The pre-chat form must be open for at least 2 seconds before it is sent, which stops most form-filling bots. Change it with the `better_chat_support_min_fill_time` filter (milliseconds, 0 turns it off).
+
 = 3.0.0 – 21 December, 2026 =
 * New: Live chat. Visitors chat on your site; replies come from an inbox in wp-admin. Conversations are stored in your own database.
 * New: Inbox with filters, search, replies, internal notes, assign, resolve and spam, contact details, unread counts, sounds and desktop notifications.
@@ -379,6 +405,12 @@ Only if **Clean-up Data on Deletion** is on in **Better Chat Support → Setting
 * Initial release
 
 == Upgrade Notice ==
+= 3.1.1 =
+Small fixes: department numbers in Live Chat → Departments, clearer Block visitor help text, and the right name on the holiday sale notice.
+
+= 3.1.0 =
+Adds files in chat, departments, tags, ratings, transcripts, visitor blocking and a JavaScript API. File sharing stays off until you turn it on; visitors are asked to rate a chat when you resolve it (turn off under Live Chat → Notifications). Pro users: update Better Chat Support Pro to 3.0.1.
+
 = 3.0.0 =
 Adds free live chat with an inbox and email notifications. Your Messenger bubble keeps working until you turn live chat on. Requires WordPress 6.2 and PHP 7.4. Pro users: update Better Chat Support Pro to 3.0 too.
 

@@ -123,7 +123,15 @@ class Widget
             ],
             // Shown as a required checkbox before the first message when set.
             'consent'  => $chat['consent_text'],
+            // Push bcs_* events (names only, no visitor data) to window.dataLayer
+            // when Google Tag Manager or gtag.js is on the page.
+            'dataLayer' => (bool) apply_filters('better_chat_support_datalayer', true),
             'channels' => $channels,
+            'rating'   => ! empty($chat['ask_rating']),
+            // Departments to choose from in the pre-chat form (only with two or more). @since 3.1.0
+            'departments' => Departments::for_widget(),
+            // Visitors may send images and PDFs (3.1); limits are checked again on the server.
+            'uploads'  => Attachments::visitors_enabled() ? ['max' => Attachments::max_bytes(), 'accept' => Attachments::accept()] : false,
             'i18n'     => [
                 'open'         => __('Open chat', 'better-chat-support'),
                 'close'        => __('Close chat', 'better-chat-support'),
@@ -144,6 +152,23 @@ class Widget
                 'newChat'      => __('Start a new conversation', 'better-chat-support'),
                 'resolved'     => __('This conversation was closed. Write again to reopen it.', 'better-chat-support'),
                 'unread'       => __('unread', 'better-chat-support'),
+                'rateAsk'      => __('How was this chat?', 'better-chat-support'),
+                'rateGood'     => __('Good', 'better-chat-support'),
+                'rateBad'      => __('Bad', 'better-chat-support'),
+                'rateComment'  => __('Anything to add? (optional)', 'better-chat-support'),
+                'rateSend'     => __('Send', 'better-chat-support'),
+                'rateSkip'     => __('Skip', 'better-chat-support'),
+                'rateThanks'   => __('Thanks for your feedback!', 'better-chat-support'),
+                'transcript'      => __('Email me this chat', 'better-chat-support'),
+                'transcriptWhere' => __('Your email', 'better-chat-support'),
+                'transcriptSend'  => __('Send me a copy', 'better-chat-support'),
+                'transcriptSent'  => __('Sent! Check your inbox.', 'better-chat-support'),
+                'attach'          => __('Send a file', 'better-chat-support'),
+                'fileTooBig'      => __('That file is too big.', 'better-chat-support'),
+                'fileType'        => __('Only images (JPG, PNG, GIF, WebP) and PDF files can be sent.', 'better-chat-support'),
+                'download'        => __('Download', 'better-chat-support'),
+                'department'      => __('Department', 'better-chat-support'),
+                'departmentPick'  => __('Choose…', 'better-chat-support'),
             ],
         ];
 

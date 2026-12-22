@@ -117,6 +117,7 @@ class Privacy
         foreach ($ids as $id) {
             $convs = array_map('intval', $wpdb->get_col($wpdb->prepare('SELECT id FROM %i WHERE contact_id = %d', Schema::table('conversations'), $id)));
             foreach ($convs as $cid) {
+                Attachments::delete_for_conversation($cid); // @since 3.1.0
                 $wpdb->delete(Schema::table('messages'), ['conversation_id' => $cid], ['%d']);
                 $wpdb->delete(Schema::table('conversations'), ['id' => $cid], ['%d']);
                 wp_clear_scheduled_hook(Notifier::HOOK, [$cid, 'agent']);
@@ -135,7 +136,9 @@ class Privacy
         }
         $text = '<p class="privacy-policy-tutorial">' . esc_html__('Suggested text for sites that use live chat. Edit it to match the questions you ask before a chat and who receives notifications.', 'better-chat-support') . '</p>'
             . '<strong class="privacy-policy-tutorial">' . esc_html__('Suggested text:', 'better-chat-support') . '</strong> '
-            . '<p>' . esc_html__('When you use the chat on this site, we store the messages you send, the name and email address you choose to give, the page you started the chat on, your browser type, and when you were last active. We use this only to answer you. If you gave an email address, we may email you our reply. Your browser keeps a random key so you can return to the conversation; it is not used to track you. Chats are stored on this site and are not shared with a chat service. You can ask us to export or delete your chat data.', 'better-chat-support') . '</p>';
+            . '<p>' . esc_html__('When you use the chat on this site, we store the messages you send, the name and email address you choose to give, the page you started the chat on, your browser type, and when you were last active. We use this only to answer you. If you gave an email address, we may email you our reply. Your browser keeps a random key so you can return to the conversation; it is not used to track you. Chats are stored on this site and are not shared with a chat service. You can ask us to export or delete your chat data.', 'better-chat-support') . '</p>'
+            . '<p>' . esc_html__('If you send a file in the chat, it is stored on this site with the conversation and only our team can open it. Photos are saved again without hidden data such as the location they were taken. Files are deleted with your chat data.', 'better-chat-support') . '</p>'
+            . '<p>' . esc_html__('With each chat we keep a code made from your network address with a secret key of this site, not the address itself, so that we can block abuse. If we block a visitor, we keep such codes of their email address and network address so they cannot start new chats; a blocked network address is released after 7 days.', 'better-chat-support') . '</p>';
         wp_add_privacy_policy_content(__('Better Chat Support', 'better-chat-support'), wp_kses_post($text));
     }
 }

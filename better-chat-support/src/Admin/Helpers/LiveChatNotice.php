@@ -47,7 +47,7 @@ class LiveChatNotice
         $url = admin_url('admin.php?page=mcs-live-chat#/live-chat');
         ?>
         <div id="bcs-live-chat-notice" class="notice notice-info is-dismissible">
-            <p><strong><?php esc_html_e('New in Better Chat Support 3.0: live chat on your own site', 'better-chat-support'); ?></strong></p>
+            <p><strong><?php esc_html_e('Better Chat Support includes live chat on your own site', 'better-chat-support'); ?></strong></p>
             <p><?php esc_html_e('Visitors can chat with you without leaving your site, and you reply from an inbox in WordPress. Missed messages reach you by email. Your Messenger bubble keeps working until you turn live chat on.', 'better-chat-support'); ?></p>
             <p><a class="button button-primary" href="<?php echo esc_url($url); ?>"><?php esc_html_e('Try live chat', 'better-chat-support'); ?></a></p>
         </div>

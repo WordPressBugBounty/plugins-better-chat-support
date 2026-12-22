@@ -34,6 +34,7 @@ class Reports
 
         $cached = get_transient($key);
         if (is_array($cached)) {
+            $cached['chats'] = self::chats($q);
             return $cached;
         }
 
@@ -52,7 +53,43 @@ class Reports
             ],
         ];
         set_transient($key, $data, self::CACHE_TTL);
+        $data['chats'] = self::chats($q);
         return $data;
+    }
+
+    /**
+     * Live chat numbers for the period, read from the chat tables (never cached: they change with every chat).
+     * Null when there is no chat table yet or nothing to show.
+     *
+     * @since 3.1.0
+     */
+    private static function chats(array $q): ?array
+    {
+        global $wpdb;
+        $table = \ThemeAtelier\BetterChatSupport\Chat\Schema::table('conversations');
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))) !== $table) {
+            return null;
+        }
+        // The period is in the site's time zone; chat times are stored in UTC.
+        $from = get_gmt_from_date($q['from'] . ' 00:00:00');
+        $to   = get_gmt_from_date($q['to'] . ' 23:59:59');
+        $row  = $wpdb->get_row($wpdb->prepare(
+            "SELECT COUNT(*) AS started, SUM(status = 'resolved') AS resolved, SUM(rating IS NOT NULL) AS rated, SUM(rating >= 3) AS good
+             FROM %i WHERE status <> 'spam' AND created_at BETWEEN %s AND %s",
+            $table, $from, $to
+        ), ARRAY_A);
+        $started = (int) ($row['started'] ?? 0);
+        if (! $started && ! \ThemeAtelier\BetterChatSupport\Chat\Chat::enabled()) {
+            return null;
+        }
+        $rated = (int) ($row['rated'] ?? 0);
+        return [
+            'started'      => $started,
+            'resolved'     => (int) ($row['resolved'] ?? 0),
+            'rated'        => $rated,
+            'good'         => (int) ($row['good'] ?? 0),
+            'satisfaction' => $rated ? (int) round(100 * (int) $row['good'] / $rated) : null,
+        ];
     }
 
     private static function normalize(array $params): array

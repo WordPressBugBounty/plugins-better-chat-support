@@ -66,6 +66,8 @@ class Chat
 
         Widget::init();
         Notifier::init();
+        Transcript::init();
+        Attachments::init();
         Privacy::init();
 
         add_action('rest_api_init', function () {

@@ -97,6 +97,10 @@ class Notifier
                 $emails[] = $user->user_email;
             }
         }
+        // The chat's department, when it has agents or an address (3.1).
+        if (! $emails && ! empty($conversation['department_id'])) {
+            $emails = Departments::emails((int) $conversation['department_id']);
+        }
         if (! $emails) {
             foreach (get_users(['capability' => Capabilities::MANAGE_CHATS, 'fields' => ['user_email'], 'number' => 50]) as $u) {
                 $emails[] = $u->user_email;

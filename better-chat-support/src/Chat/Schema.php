@@ -21,7 +21,7 @@ if (! defined('ABSPATH')) {
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The plugin's own tables; names are $wpdb->prefix plus a constant.
 class Schema
 {
-    const DB_VERSION     = '2'; // 2: agent_notified_id, contact_notified_id
+    const DB_VERSION     = '3'; // 2: agent_notified_id, contact_notified_id. 3: tags
     const OPTION_VERSION = 'bcs_chat_db_version';
 
     /** Table name without the WordPress prefix => full name. */
@@ -121,6 +121,7 @@ class Schema
   unread_agent int(10) unsigned NOT NULL DEFAULT 0,
   unread_contact int(10) unsigned NOT NULL DEFAULT 0,
   rating tinyint(3) unsigned DEFAULT NULL,
+  tags varchar(255) NOT NULL DEFAULT '',
   agent_notified_id bigint(20) unsigned NOT NULL DEFAULT 0,
   contact_notified_id bigint(20) unsigned NOT NULL DEFAULT 0,
   created_at datetime NOT NULL,
@@ -158,5 +159,7 @@ class Schema
             $wpdb->query($wpdb->prepare('DROP TABLE IF EXISTS %i', $table));
         }
         delete_option(self::OPTION_VERSION);
+        delete_option(Store::OPTION_TAGS);
+        delete_option(Blocklist::OPTION);
     }
 }

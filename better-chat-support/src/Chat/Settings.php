@@ -49,6 +49,11 @@ class Settings
             'notify_extra'   => '',     // Extra addresses, comma-separated.
             'notify_delay'   => 2,      // Minutes to wait for someone to read before emailing.
             'email_visitors' => true,   // Email unread replies to visitors who left an address.
+            'uploads'        => false,  // Let visitors send images and PDFs. @since 3.1.0
+            'ask_rating'     => true,   // Ask "How was this chat?" when a chat is resolved. @since 3.1.0
+            'transcript_on_resolve' => false, // Email visitors a transcript when their chat is resolved. @since 3.1.0
+            'departments'  => [],       // [{id, name, agents, email}], see Departments. @since 3.1.0
+            'department_next_id' => 1,  // Never goes down, so ids are never reused. @since 3.1.0
             'color'        => '#0084ff',
             'color2'       => '#0066ff',
             'position'     => 'right',  // right | left
@@ -210,8 +215,10 @@ class Settings
         if (isset($in['notify_delay'])) {
             $out['notify_delay'] = max(0, min(60, (int) $in['notify_delay']));
         }
-        if (array_key_exists('email_visitors', $in)) {
-            $out['email_visitors'] = rest_sanitize_boolean($in['email_visitors']);
+        foreach (['email_visitors', 'ask_rating', 'transcript_on_resolve', 'uploads'] as $k) {
+            if (array_key_exists($k, $in)) {
+                $out[$k] = rest_sanitize_boolean($in[$k]);
+            }
         }
         if (isset($in['whatsapp'])) {
             $out['whatsapp'] = substr(preg_replace('/\D+/', '', (string) $in['whatsapp']), 0, 20);
@@ -248,6 +255,11 @@ class Settings
         if (isset($in['rules'])) {
             $out['rules'] = self::clean_rules($in['rules']);
         }
+        if (array_key_exists('departments', $in)) {
+            $next                      = (int) $out['department_next_id'];
+            $out['departments']        = Departments::clean($in['departments'], (array) $out['departments'], $next);
+            $out['department_next_id'] = $next;
+        }
         return $out;
     }
 
@@ -263,8 +275,15 @@ class Settings
                 'methods'             => 'POST',
                 'callback'            => function (WP_REST_Request $request) {
                     $body  = $request->get_json_params();
-                    $clean = self::sanitize(is_array($body) ? $body : []);
+                    $clean  = self::sanitize(is_array($body) ? $body : []);
+                    $before = self::get();
                     update_option(self::OPTION, $clean + ['schema' => self::SCHEMA], true);
+                    if (is_array($body) && array_key_exists('departments', $body)) {
+                        Departments::release_missing(array_column($clean['departments'], 'id'));
+                    }
+                    if (self::get() != $before) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseNotEqual -- Same settings in any key order count as unchanged.
+                        PageCache::clear(); // @since 3.1.0: cached pages carry the widget's settings.
+                    }
                     return new WP_REST_Response($clean);
                 },
                 'permission_callback' => fn() => current_user_can('manage_options'),
