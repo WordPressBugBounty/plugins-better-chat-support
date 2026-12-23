@@ -5,7 +5,7 @@ Donate Link: https://betterchatsupport.com/
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.1.1
+Stable tag: 3.1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,7 +90,7 @@ Live chat and email notifications use only your own site. The plugin connects to
 
 * **Google Fonts** (fonts.googleapis.com): if you choose a Google font for the classic Messenger bubble, visitors' browsers load that font from Google. [Google privacy policy](https://policies.google.com/privacy)
 * **WordPress.org Plugin API** (api.wordpress.org): the Help page loads the list of recommended ThemeAtelier plugins. [WordPress.org privacy policy](https://wordpress.org/about/privacy/)
-* **ThemeAtelier newsletter** (themeatelier.net): only if you enter your email in the setup wizard and click subscribe. It sends your email, name, site URL, time zone, language, theme name, and PHP and WordPress versions. [ThemeAtelier privacy policy](https://themeatelier.net/privacy-policy/)
+* **Better Chat Support emails** (betterchatsupport.com, run by ThemeAtelier): only if you enter your email in the setup wizard, accept the terms and click "OK, keep me posted". It sends that email address and your consent, nothing else. [ThemeAtelier terms](https://themeatelier.net/terms-conditions/), [privacy policy](https://themeatelier.net/privacy-policy/)
 * **Messenger, WhatsApp and Telegram**: only when a visitor clicks one of those buttons, which opens that app's website (m.me, wa.me, t.me).
 
 == OTHER AMAZING PRODUCTS FROM ThemeAtelier ==
@@ -169,6 +169,13 @@ Only if **Clean-up Data on Deletion** is on in **Better Chat Support → Setting
 8. The built-in analytics dashboard.
 
 == Changelog ==
+= 3.1.2 – 23 December, 2026 =
+* Improved: The setup wizard asks where visitors should chat with you, on your site (live chat) or in Messenger, and sets up the one you choose.
+* Improved: You can paste your m.me or facebook.com link as the Facebook ID. It is saved as your page username or ID.
+* Improved: The admin screens use WordPress's own React and load about 190 KB less.
+* Improved: The optional email sign-up in the setup wizard now goes to betterchatsupport.com and sends only your email address and consent.
+* Fixed: After finishing the setup wizard on a new site, the Messenger link was missing from the chat.
+
 = 3.1.1 – 22 December, 2026 =
 * Improved: **Live Chat → Departments** shows each saved department's number, for site code such as `BetterChatSupport.open({ department: 2 })`.
 * Fixed: The help text of **Block visitor** in the Inbox now says what it blocks: the visitor's email address, and their network address for 7 days.
@@ -405,6 +412,9 @@ Only if **Clean-up Data on Deletion** is on in **Better Chat Support → Setting
 * Initial release
 
 == Upgrade Notice ==
+= 3.1.2 =
+A better setup wizard for new sites, Facebook links accepted as the Facebook ID, and lighter admin screens. Your settings stay as they are.
+
 = 3.1.1 =
 Small fixes: department numbers in Live Chat → Departments, clearer Block visitor help text, and the right name on the holiday sale notice.
 

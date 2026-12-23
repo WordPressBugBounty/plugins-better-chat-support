@@ -183,6 +183,32 @@ class Settings
         return $out;
     }
 
+    /**
+     * The page username or numeric ID from whatever people paste: "@page",
+     * "m.me/page", "https://www.facebook.com/page/?ref=x" or
+     * "facebook.com/profile.php?id=123". Buttons add "https://m.me/" to it.
+     *
+     * @since 3.1.2
+     */
+    public static function facebook_id(string $value): string
+    {
+        $v = trim($value);
+        if (preg_match('~^(?:https?://)?(?:[a-z0-9-]+\.)*(?:m\.me|facebook\.com|fb\.com|messenger\.com)/(.*)$~i', $v, $m)) {
+            if (preg_match('~^profile\.php\?(?:.*&)?id=(\d+)~i', $m[1], $id)) {
+                return $id[1];
+            }
+            $path = (string) preg_replace('~[?#].*$~', '', $m[1]);
+            $path = (string) preg_replace('~^(?:t|messages/t)/~i', '', $path); // messenger.com/t/page
+            $path = trim($path, '/');
+            // facebook.com/pages/Name/123, /people/Name/123 and /p/Name-123 end with the ID.
+            if (preg_match('~^(?:pages|people|p)/.*?(\d{5,})$~i', $path, $id)) {
+                return $id[1];
+            }
+            $v = explode('/', $path)[0];
+        }
+        return ltrim($v, '@');
+    }
+
     /** Validate a (partial) payload against the known keys. Unknown keys are dropped. */
     public static function sanitize(array $in): array
     {
@@ -199,6 +225,9 @@ class Settings
             if (isset($in[$k])) {
                 $out[$k] = mb_substr(sanitize_text_field((string) $in[$k]), 0, $max);
             }
+        }
+        if (isset($in['messenger'])) {
+            $out['messenger'] = self::facebook_id($out['messenger']);
         }
         foreach (['greeting' => 500, 'consent_text' => 500] as $k => $max) {
             if (isset($in[$k])) {

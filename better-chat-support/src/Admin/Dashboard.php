@@ -141,6 +141,9 @@ class Dashboard
 
         $options         = get_option('mcs-opt', []);
         $has_global_chat = !empty($options['opt-fbid']);
+        // The setup wizard is for sites with nothing set up yet: no Facebook ID and no live chat title, greeting or Messenger link.
+        $chat            = \ThemeAtelier\BetterChatSupport\Chat\Settings::get();
+        $needs_setup     = !$has_global_chat && '' === $chat['title'] . $chat['greeting'] . $chat['messenger'];
 
         // Preload the saved chat options inline so the React Floating Chat page can
         // initialise its state synchronously on first paint — no REST round-trip,
@@ -159,7 +162,7 @@ class Dashboard
             $preload_settings = [];
         }
 
-        add_action('admin_print_scripts', function () use ($rest_url, $nonce, $screen, $has_global_chat, $preload_opt, $preload_settings) {
+        add_action('admin_print_scripts', function () use ($rest_url, $nonce, $screen, $has_global_chat, $needs_setup, $preload_opt, $preload_settings) {
             $data = [
                 'restUrl'     => $rest_url,
                 'chatRestUrl' => esc_url_raw(rest_url('better-chat-support/v2')),
@@ -185,10 +188,10 @@ class Dashboard
                 'demoUrl'     => esc_url(defined('BETTER_CHAT_SUPPORT_DEMO_URL') ? BETTER_CHAT_SUPPORT_DEMO_URL : ''),
                 // True when the Pro add-on is active; unlocks Pro options in the UI.
                 'isPro'       => better_chat_support_is_pro(),
-                // First-run setup wizard signal: true until a Facebook ID is saved.
+                // First-run setup wizard signal: true until a Facebook ID or live chat text is saved.
                 // The React Floating Chat page shows the animated onboarding overlay
                 // when this is true (and the user has not dismissed it locally).
-                'onboarding'  => ! $has_global_chat,
+                'onboarding'  => $needs_setup,
                 'strings'     => [
                     // LayoutPresetField
                     'Demo'                      => esc_html__('Demo', 'better-chat-support'),
@@ -721,7 +724,8 @@ class Dashboard
         wp_enqueue_script(
             'better-chat-support-admin-dashboard',
             BETTER_CHAT_SUPPORT_DIR_URL . 'src/Admin/assets/js/better-chat-support-admin.js',
-            [],
+            // WordPress's own React (18); the app no longer bundles a copy. @since 3.1.2
+            ['react', 'react-dom'],
             // Bust the browser cache on every rebuild, not just on a version bump.
             BETTER_CHAT_SUPPORT_VERSION . '.' . filemtime(BETTER_CHAT_SUPPORT_DIR_PATH . 'src/Admin/assets/js/better-chat-support-admin.js'),
             true

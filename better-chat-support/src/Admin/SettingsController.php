@@ -77,8 +77,8 @@ class SettingsController
             ],
         ]);
 
-        // Onboarding newsletter opt-in: forwards the email to the FluentCRM
-        // contact webhook server-side (avoids browser CORS to the remote site).
+        // Onboarding newsletter opt-in: sends the email to our list
+        // server-side (avoids browser CORS to the remote site).
         register_rest_route($ns, '/onboarding/subscribe', [
             'methods'             => \WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'subscribe_newsletter'],
@@ -125,12 +125,11 @@ class SettingsController
     }
 
     /**
-     * Forward an onboarding email opt-in to the FluentCRM contact webhook.
+     * Send the wizard's email opt-in to our list on betterchatsupport.com.
      *
-     * Runs server-side via wp_remote_post so the browser never calls the remote
-     * site directly (no CORS), and the contact is added to the configured
-     * FluentCRM list. The webhook URL is filterable so it can be overridden
-     * without touching code.
+     * Runs server-side so the browser never calls the remote site directly (no
+     * CORS). Only the address the user typed and their consent are sent; the
+     * user agent is replaced because WordPress's own contains the site URL.
      */
     public function subscribe_newsletter(\WP_REST_Request $request)
     {
@@ -139,40 +138,13 @@ class SettingsController
             return new \WP_REST_Response(['success' => false, 'message' => __('Please enter a valid email.', 'better-chat-support')], 400);
         }
 
-        $webhook = apply_filters(
-            'better_chat_support_fluentcrm_webhook',
-            'https://themeatelier.net/?fluentcrm=1&route=contact&hash=0ab4e42c-0edc-4457-91d0-20b95261adb1'
-        );
+        $url = apply_filters('better_chat_support_signup_url', 'https://betterchatsupport.com/wp-json/betterchatsupport-util/v1/setup-signup');
 
-        $user       = wp_get_current_user();
-        $first_name = $user ? ($user->first_name ?: $user->display_name) : '';
-        $last_name  = $user ? $user->last_name : '';
-        $full_name  = trim($first_name . ' ' . $last_name);
-
-        // Map every webhook field the site can supply automatically. FluentCRM
-        // ignores any key it doesn't recognise, so sending the full set is safe.
-        $payload = [
-            // Contact Fields
-            'email'      => $email,
-            'first_name' => $first_name,
-            'last_name'  => $last_name,
-            'full_name'  => $full_name,
-            'timezone'   => wp_timezone_string(),
-            // Custom Fields (site environment)
-            'website'    => home_url(),
-            'status'     => 'subscribed', // user accepted terms + clicked opt-in
-            'php_version' => PHP_VERSION,
-            'wp_version' => get_bloginfo('version'),
-            'language'   => get_locale(),
-            'theme'      => wp_get_theme()->get('Name'),
-            'created_at' => current_time('Y-m-d'), // FluentCRM date field expects Y-m-d
-            'source'     => 'Better Chat Support Onboarding',
-        ];
-
-        $response = wp_remote_post($webhook, [
-            'timeout' => 15,
-            'headers' => ['Content-Type' => 'application/json; charset=utf-8'],
-            'body'    => wp_json_encode(apply_filters('better_chat_support_fluentcrm_payload', $payload, $email)),
+        $response = wp_remote_post($url, [
+            'timeout'    => 15,
+            'user-agent' => 'Better Chat Support',
+            'headers'    => ['Content-Type' => 'application/json; charset=utf-8'],
+            'body'       => wp_json_encode(['email' => $email, 'consent' => true]),
         ]);
 
         if (is_wp_error($response)) {
@@ -647,8 +619,15 @@ class SettingsController
             return new \WP_Error('invalid_data', 'Request body must be a JSON object.', ['status' => 400]);
         }
         $sanitized = self::deep_sanitize($body);
+        if ('mcs-opt' === $option && isset($sanitized['opt-fbid']) && is_scalar($sanitized['opt-fbid'])) {
+            $sanitized['opt-fbid'] = \ThemeAtelier\BetterChatSupport\Chat\Settings::facebook_id((string) $sanitized['opt-fbid']);
+        }
         update_option($option, $sanitized);
-        return rest_ensure_response(['success' => true, 'message' => 'Settings saved successfully.']);
+        $response = ['success' => true, 'message' => 'Settings saved successfully.'];
+        if ('mcs-opt' === $option && isset($sanitized['opt-fbid'])) {
+            $response['opt-fbid'] = $sanitized['opt-fbid']; // A pasted link is saved as the plain username or ID: show that.
+        }
+        return rest_ensure_response($response);
     }
 
     /**
